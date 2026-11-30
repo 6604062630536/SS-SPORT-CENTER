@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>สรุปการคืนบัตร | SS SPORT CENTER</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: inherit;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html,
+      body {
+        min-height: 100%;
+      }
+      body {
+        margin: 0;
+        background: #f5f7fb;
+        color: #1b2d51;
+        font-family: "IBM Plex Sans Thai", system-ui, sans-serif;
+      }
+      .wrap {
+        max-width: 420px;
+        margin: 0 auto;
+        padding: 40px 24px;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .top b {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .tag {
+        background: #e3e8f0;
+        color: #65738a;
+        font-size: 12px;
+        padding: 6px 12px;
+        border-radius: 8px;
+      }
+      .ok {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 14px;
+        color: #21633e;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .ok i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #2e8b57;
+      }
+      h1 {
+        font-size: 28px;
+        line-height: 40px;
+        font-weight: 600;
+        margin: 12px 0 0;
+      }
+      .lead {
+        margin: 8px 0 0;
+        color: #65738a;
+        font-size: 15px;
+        font-weight: 300;
+      }
+      .ticket {
+        margin-top: 26px;
+        background: #1b2d51;
+        color: #fff;
+        border-radius: 28px;
+        padding: 20px 20px 28px;
+      }
+      .th {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 500;
+        font-size: 16px;
+      }
+      .ib {
+        width: 28px;
+        height: 28px;
+        background: #fff;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+      }
+      .lbl {
+        margin: 16px 0 0;
+        color: #c2cee3;
+        font-size: 12px;
+        font-weight: 300;
+      }
+      .no {
+        margin: 12px 0 0;
+        font-size: 44px;
+        line-height: 52px;
+        font-weight: 600;
+        letter-spacing: 4px;
+      }
+      .panel {
+        margin-top: 20px;
+        background: #fff;
+        border-radius: 28px;
+        padding: 24px 20px;
+      }
+      h2 {
+        margin: 0 0 18px;
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .k {
+        display: flex;
+        justify-content: space-between;
+        color: #65738a;
+        font-size: 13px;
+        font-weight: 300;
+      }
+      .v {
+        margin: 6px 0 0;
+        font-size: 20px;
+        font-weight: 600;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid #e3e8f0;
+        margin: 18px 0;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chips span {
+        background: #1b2d51;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 500;
+        padding: 12px 10px;
+        border-radius: 12px;
+      }
+      input {
+        width: 100%;
+        margin: 8px 0 16px;
+        padding: 14px;
+        border: 1px solid #e3e8f0;
+        border-radius: 12px;
+        font: inherit;
+        font-size: 20px;
+        letter-spacing: 2px;
+        color: #1b2d51;
+        background: #f5f7fb;
+      }
+      .sp {
+        flex: 1;
+        min-height: 24px;
+      }
+      .back,
+      .go {
+        display: block;
+        width: 100%;
+        background: #1b2d51;
+        color: #fff;
+        text-align: center;
+        text-decoration: none;
+        font: inherit;
+        font-size: 17px;
+        font-weight: 600;
+        padding: 18px 0;
+        border: 0;
+        border-radius: 20px;
+        cursor: pointer;
+      }
+      .back:active,
+      .go:active {
+        transform: scale(0.98);
+      }
+    </style>
+  </head>
+  <body data-app-url="<?= appUrl ?>">
+    <div class="wrap">
+      <div class="top">
+        <b>SS SPORT CENTER</b
+        ><span class="tag" id="tag" hidden>ข้อมูลตัวอย่าง</span>
+      </div>
+
+      <section id="lookup" hidden>
+        <h1>ตรวจสอบสรุปรายการ</h1>
+        <p class="lead" id="msg">
+          กรอกเลขบัตรสมาชิก SS เพื่อดูสรุปล่าสุดของคุณ
+        </p>
+        <div class="panel">
+          <label class="k" for="cardIn">เลขบัตรประจำตัวสมาชิก SS</label>
+          <input
+            id="cardIn"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="เช่น 000007"
+          />
+          <button class="go" id="go" type="button">ดูสรุป</button>
+        </div>
+      </section>
+
+      <p class="lead" id="loading" hidden>กำลังโหลดข้อมูล…</p>
+
+      <section id="view" hidden>
+        <div class="ok"><i></i>คืนบัตรเรียบร้อยแล้ว</div>
+        <h1>สรุปการคืนบัตร</h1>
+        <p class="lead">ตรวจสอบข้อมูลการคืนบัตรของคุณ</p>
+
+        <div class="ticket">
+          <div class="th">
+            <span class="ib"
+              ><svg width="18" height="18" viewBox="0 0 24 24" fill="#111">
+                <path
+                  d="M3 4h18a1 1 0 011 1v3H2V5a1 1 0 011-1zm-1 6h20v9a1 1 0 01-1 1H3a1 1 0 01-1-1zm3 5v2h4v-2z"
+                /></svg></span
+            >บัตรสมาชิก SS
+          </div>
+          <p class="lbl">เลขบัตรประจำตัวสมาชิก SS</p>
+          <p class="no" id="cardNo"></p>
+        </div>
+
+        <div class="panel">
+          <h2>รายละเอียดการคืนบัตร</h2>
+          <div class="k"><span>วันที่คืนบัตร</span><span>mm/dd/yy</span></div>
+          <p class="v" id="date"></p>
+          <hr />
+          <div class="k"><span>เวลาที่คืนบัตร</span><span>AM / PM</span></div>
+          <p class="v" id="time"></p>
+        </div>
+      </section>
+
+      <div class="sp"></div>
+      <a class="back" id="home" href="?page=index">กลับหน้าหลัก</a>
+    </div>
+    <script>
+      var CONFIG = {
+        API_URL:
+          "https://script.google.com/macros/s/AKfycbx5BplnbKx-kMjmXJfixmTNikWYFs6Ko0t3Bl1rN6Q23ICwZgG1QfOTQSaHgmic_CY/exec",
+        PAGES: {
+          loan: "loan",
+          return: "return",
+          index: "index",
+        },
+      };
+      var TYPE = "return";
+      var DEMO = {
+        card: "000007",
+        date: "11/24/26",
+        time: "05:00 PM",
+        activities: ["SWIMING POOL", "FITNESS"],
+      };
+
+      var $ = function (id) {
+        return document.getElementById(id);
+      };
+      var APP_URL = document.body.getAttribute("data-app-url");
+      var API_URL = APP_URL || CONFIG.API_URL;
+      $("home").href = pageUrl(CONFIG.PAGES.index);
+      $("home").target = "_top";
+
+      function pageUrl(page, card) {
+        return (
+          (APP_URL || "") +
+          "?page=" +
+          encodeURIComponent(page) +
+          (card ? "&card=" + encodeURIComponent(card) : "")
+        );
+      }
+
+      function show(name, msg) {
+        ["lookup", "loading", "view"].forEach(function (n) {
+          $(n).hidden = n !== name;
+        });
+        if (msg) $("msg").textContent = msg;
+      }
+      function remember(v) {
+        try {
+          localStorage.setItem("ss_card", v);
+        } catch (e) {}
+      }
+      function recall() {
+        try {
+          return localStorage.getItem("ss_card") || "";
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function render(card, rec) {
+        $("cardNo").textContent = card;
+        $("date").textContent = rec.date;
+        $("time").textContent = rec.time;
+
+        show("view");
+      }
+
+      function load(card) {
+        show("loading");
+        request("lookup", card)
+          .then(function (res) {
+            if (!res.ok) throw new Error(res.error);
+            if (!res.last) {
+              show(
+                "lookup",
+                "ไม่พบรายการของเลขบัตรนี้ กรุณาตรวจสอบเลขบัตรอีกครั้ง",
+              );
+              return;
+            }
+            if (res.last.type !== TYPE) {
+              // รายการล่าสุดเป็นอีกประเภท → ไปหน้าที่ตรงกัน
+              window.top.location.href = pageUrl(
+                CONFIG.PAGES[res.last.type],
+                card,
+              );
+              return;
+            }
+            remember(res.card);
+            render(res.card, res.last);
+          })
+          .catch(function () {
+            show("lookup", "โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
+          });
+      }
+
+      function request(action, card) {
+        if (
+          typeof google !== "undefined" &&
+          google.script &&
+          google.script.run
+        ) {
+          return new Promise(function (resolve, reject) {
+            var runner = google.script.run
+              .withSuccessHandler(resolve)
+              .withFailureHandler(reject);
+            if (action === "lookup") runner.lookupCard(card);
+            else runner.getStats();
+          });
+        }
+        return fetch(
+          API_URL +
+            "?action=" +
+            encodeURIComponent(action) +
+            "&card=" +
+            encodeURIComponent(card || ""),
+        ).then(function (r) {
+          if (!r.ok) throw new Error("Request failed: " + r.status);
+          return r.json();
+        });
+      }
+
+      $("go").onclick = function () {
+        var c = $("cardIn").value.trim();
+        if (c) load(c);
+      };
+      $("cardIn").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") $("go").click();
+      });
+
+      function start(card) {
+        if (!API_URL) {
+          $("tag").hidden = false;
+          render(DEMO.card, DEMO);
+        } else if (card) {
+          $("cardIn").value = card;
+          load(card);
+        } else show("lookup");
+      }
+
+      var queryCard = new URLSearchParams(location.search).get("card") || "";
+      if (typeof google !== "undefined" && google.script && google.script.url) {
+        google.script.url.getLocation(function (url) {
+          start((url.parameter && url.parameter.card) || queryCard || recall());
+        });
+      } else start(queryCard || recall());
+    </script>
+  </body>
+</html>

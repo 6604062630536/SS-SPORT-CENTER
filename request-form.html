@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>ขอยืมบัตร | SS SPORT CENTER</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: inherit;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: #f5f7fb;
+        color: #1b2d51;
+        font-family: "IBM Plex Sans Thai", system-ui, sans-serif;
+      }
+      .wrap {
+        max-width: 420px;
+        margin: 0 auto;
+        padding: 40px 24px 32px;
+      }
+      .brand {
+        margin: 0 0 8px;
+        font-size: 12px;
+        line-height: 18px;
+        font-weight: 600;
+      }
+      h1 {
+        margin: 0;
+        font-size: 25px;
+        line-height: 38px;
+        font-weight: 600;
+      }
+      .intro {
+        margin: 4px 0 14px;
+        color: #65738a;
+        font-size: 13px;
+        line-height: 20px;
+      }
+      .steps {
+        display: flex;
+        gap: 18px;
+        padding: 10px;
+        border-radius: 10px;
+        background: #e9eef6;
+        color: #65738a;
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .steps .active {
+        color: #1b2d51;
+        font-weight: 600;
+      }
+      .required-note,
+      .helper {
+        margin: 8px 0 0;
+        color: #65738a;
+        font-size: 11px;
+        line-height: 17px;
+      }
+      .form-card,
+      .review-card,
+      .success-card {
+        margin-top: 20px;
+        padding: 20px;
+        border-radius: 20px;
+        background: #fff;
+      }
+      .form-card h2,
+      .review-card h2,
+      .success-card h2 {
+        margin: 0 0 14px;
+        font-size: 17px;
+        line-height: 26px;
+        font-weight: 600;
+      }
+      .field {
+        margin-top: 14px;
+      }
+      .form-card > h2 + .field {
+        margin-top: 0;
+      }
+      .field-label,
+      legend {
+        display: block;
+        margin: 0 0 7px;
+        padding: 0;
+        color: #1b2d51;
+        font-size: 12px;
+        line-height: 18px;
+        font-weight: 500;
+      }
+      .field input:not([type="radio"]):not([type="checkbox"]),
+      .field select {
+        width: 100%;
+        min-height: 48px;
+        padding: 12px 14px;
+        border: 1px solid #d5dde8;
+        border-radius: 12px;
+        background: #fbfcfe;
+        color: #1b2d51;
+        font: inherit;
+        font-size: 14px;
+      }
+      .field input::placeholder {
+        color: #8793a6;
+      }
+      .field input:focus,
+      .field select:focus,
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid #456aa2;
+        outline-offset: 2px;
+      }
+      fieldset {
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      .choice-row {
+        display: flex;
+        gap: 8px;
+      }
+      .choice,
+      .option {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        border: 1px solid #e0e6ef;
+        background: #fbfcfe;
+        cursor: pointer;
+      }
+      .choice {
+        flex: 1;
+        justify-content: center;
+        min-height: 48px;
+        padding: 8px;
+        border-radius: 10px;
+        font-size: 14px;
+        text-decoration: none;
+        color: inherit;
+      }
+      .choice.active {
+        border-color: #1b2d51;
+        background: #1b2d51;
+        color: #fff;
+        font-weight: 600;
+      }
+      .choice:has(input:checked) {
+        border-color: #1b2d51;
+        background: #1b2d51;
+        color: #fff;
+        font-weight: 600;
+      }
+      input[type="radio"],
+      input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        min-height: 18px;
+        padding: 0;
+        margin: 0;
+        accent-color: #1b2d51;
+        flex: 0 0 18px;
+      }
+      .confirm-dialog {
+        width: min(420px, calc(100% - 32px));
+        max-width: 420px;
+        padding: 24px;
+        border: 0;
+        border-radius: 20px;
+        color: #1b2d51;
+        box-shadow: 0 16px 48px rgba(15, 27, 53, 0.22);
+      }
+      .confirm-dialog::backdrop {
+        background: rgba(15, 27, 53, 0.48);
+      }
+      .confirm-dialog h2 {
+        margin: 0;
+        font-size: 18px;
+        line-height: 27px;
+        font-weight: 600;
+      }
+      .confirm-message {
+        margin: 12px 0 16px;
+        color: #465671;
+        font-size: 14px;
+        line-height: 22px;
+      }
+      .acknowledge {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px;
+        border: 1px solid #d5dde8;
+        border-radius: 12px;
+        background: #fbfcfe;
+        font-size: 13px;
+        line-height: 20px;
+        cursor: pointer;
+      }
+      .acknowledge input {
+        margin-top: 1px !important;
+      }
+      .confirm-actions {
+        display: grid;
+        grid-template-columns: 1fr 1.4fr;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .confirm-actions .button {
+        min-height: 48px;
+        padding: 10px;
+        font-size: 14px;
+      }
+      @media (max-width: 360px) {
+        .confirm-dialog {
+          padding: 20px;
+        }
+        .confirm-actions {
+          grid-template-columns: 1fr;
+        }
+      }
+      .option-list,
+      .activity-grid {
+        display: grid;
+        gap: 8px;
+      }
+      .option-list {
+        grid-template-columns: 1fr;
+      }
+      .activity-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .option {
+        min-height: 44px;
+        padding: 10px;
+        border-radius: 10px;
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .date-time-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 14px;
+      }
+      .date-time-row .field {
+        min-width: 0;
+        margin-top: 0;
+      }
+      .button {
+        display: block;
+        width: 100%;
+        min-height: 54px;
+        padding: 14px 16px;
+        border: 0;
+        border-radius: 14px;
+        background: #1b2d51;
+        color: #fff;
+        font: inherit;
+        font-size: 16px;
+        line-height: 24px;
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .button:disabled {
+        cursor: wait;
+        opacity: 0.65;
+      }
+      .button.secondary {
+        border: 1px solid #d5dde8;
+        background: #fff;
+        color: #1b2d51;
+      }
+      .actions {
+        display: grid;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .disclaimer {
+        margin: 12px 0 0;
+        color: #65738a;
+        font-size: 11px;
+        line-height: 17px;
+        text-align: center;
+      }
+      .error {
+        margin: 12px 0 0;
+        color: #981313;
+        font-size: 13px;
+        line-height: 20px;
+      }
+      .review-list {
+        margin: 0;
+      }
+      .review-item {
+        padding: 11px 0;
+        border-bottom: 1px solid #e8edf4;
+      }
+      .review-item:last-child {
+        border-bottom: 0;
+      }
+      .review-item dt {
+        margin-bottom: 3px;
+        color: #65738a;
+        font-size: 11px;
+        line-height: 17px;
+      }
+      .review-item dd {
+        margin: 0;
+        font-size: 14px;
+        line-height: 21px;
+        overflow-wrap: anywhere;
+      }
+      .success-card {
+        text-align: center;
+      }
+      .success-mark {
+        display: grid;
+        width: 52px;
+        height: 52px;
+        margin: 4px auto 14px;
+        place-items: center;
+        border-radius: 50%;
+        background: #ddf5e5;
+        color: #21633e;
+        font-size: 28px;
+      }
+      .success-card p {
+        margin: 0 0 18px;
+        color: #65738a;
+        font-size: 13px;
+        line-height: 20px;
+      }
+      .back-link {
+        display: block;
+        margin-top: 18px;
+        color: #65738a;
+        font-size: 12px;
+        text-align: center;
+        text-decoration: none;
+      }
+      @media (max-width: 360px) {
+        .wrap {
+          padding-right: 16px;
+          padding-left: 16px;
+        }
+        .activity-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body data-app-url="<?= appUrl ?>">
+    <main class="wrap">
+      <header>
+        <p class="brand">SS SPORT CENTER</p>
+        <h1>กรอกข้อมูลยืมบัตร</h1>
+        <p class="intro">
+          ระบุข้อมูลผู้ใช้และรายละเอียดคำขอ<br />เพื่อเข้าใช้บริการ SS SPORT
+          CENTER
+        </p>
+        <div class="steps" aria-label="ขั้นตอนการส่งคำขอ">
+          <span id="step-fill" class="active">1&nbsp; กรอกข้อมูล</span>
+          <span id="step-review">2&nbsp; ตรวจสอบข้อมูล</span>
+        </div>
+        <p class="required-note">* ข้อมูลที่จำเป็นต้องกรอก</p>
+      </header>
+
+      <form id="request-form">
+        <section class="form-card" aria-labelledby="purpose-title">
+          <h2 id="purpose-title">01&nbsp; มีความประสงค์</h2>
+          <div class="choice-row">
+            <span class="choice active" aria-current="step">ขอยืมบัตร</span>
+            <a class="choice" id="return-link" href="?page=return-request"
+              >ขอคืนบัตร</a
+            >
+          </div>
+          <p class="helper">กรณีขอยืมบัตร กรุณากรอกข้อมูลด้านล่าง</p>
+        </section>
+
+        <section class="form-card" aria-labelledby="user-title">
+          <h2 id="user-title">02&nbsp; ข้อมูลผู้ใช้</h2>
+          <fieldset class="field">
+            <legend>คำนำหน้า *</legend>
+            <div class="choice-row">
+              <label class="choice"
+                ><input
+                  type="radio"
+                  name="prefix"
+                  value="นาย"
+                  required
+                />นาย</label
+              >
+              <label class="choice"
+                ><input
+                  type="radio"
+                  name="prefix"
+                  value="นางสาว"
+                />นางสาว</label
+              >
+              <label class="choice"
+                ><input type="radio" name="prefix" value="นาง" />นาง</label
+              >
+            </div>
+          </fieldset>
+          <div class="field">
+            <label class="field-label" for="name">ชื่อ-สกุล *</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              maxlength="120"
+              autocomplete="name"
+              placeholder="กรอกชื่อและนามสกุล"
+              required
+            />
+          </div>
+          <div class="field">
+            <label class="field-label" for="department"
+              >ภาควิชา/กลุ่มสาขา/ศูนย์/สำนักงาน *</label
+            >
+            <input
+              id="department"
+              name="department"
+              type="text"
+              list="department-options"
+              maxlength="200"
+              autocomplete="organization"
+              placeholder="พิมพ์ค้นหาแล้วเลือกหน่วยงาน"
+              required
+            />
+            <datalist id="department-options">
+              <option value="ภาควิชา : วิศวกรรมคอมพิวเตอร์"></option>
+              <option value="ภาควิชา : วิศวกรรมเคมี"></option>
+              <option value="ภาควิชา : วิศวกรรมเครื่องกล"></option>
+              <option value="ภาควิชา : วิศวกรรมชีวการแพทย์"></option>
+              <option value="ภาควิชา : วิศวกรรมไฟฟ้า"></option>
+              <option value="ภาควิชา : วิศวกรรมโยธาและสิ่งแวดล้อม"></option>
+              <option value="ภาควิชา : วิศวกรรมอุตสาหการ"></option>
+              <option
+                value="กลุ่มสาขาวิชา : เทคโนโลยีการจัดการระบบสารสนเทศ"
+              ></option>
+              <option
+                value="กลุ่มสาขาวิชา : โลจิสติกส์และระบบขนส่งทางราง"
+              ></option>
+              <option
+                value="ศูนย์ : เครือข่ายประยุกต์ทางเทคโนโลยีหุ่นยนต์ และชีวการแพทย์"
+              ></option>
+              <option
+                value="ศูนย์ : การจัดการโลจิสติกส์ และโซ่อุปทานสุขภาพ"
+              ></option>
+              <option value="สำนักงานคณบดี : งานทรัพยากรบุคคล"></option>
+              <option value="สำนักงานคณบดี : งานคลังและพัสดุ"></option>
+              <option value="สำนักงานคณบดี : งานกายภาพและสิ่งแวดล้อม"></option>
+              <option value="สำนักงานคณบดี : งานเทคโนโลยีสารสนเทศ"></option>
+              <option value="สำนักงานคณบดี : งานบริหารทั่วไป"></option>
+              <option
+                value="สำนักงานจัดการกลยุทธ์ : งานยุทธศาสตร์และงบประมาณ"
+              ></option>
+              <option
+                value="สำนักงานจัดการกลยุทธ์ : งานสื่อสารองค์กรและวิเทศสัมพันธ์"
+              ></option>
+              <option
+                value="สำนักงานจัดการกลยุทธ์ : งานประกันคุณภาพและบริหารความเสี่ยง"
+              ></option>
+              <option
+                value="สำนักงานการศึกษา : งานบริหารการศึกษาเพื่อความเป็นเลิศ"
+              ></option>
+              <option
+                value="สำนักงานการศึกษา : งานกิจการนักศึกษาและศิษย์เก่าสัมพันธ์"
+              ></option>
+              <option
+                value="สำนักวิจัย นวัตกรรม และบริการวิชาการ : งานบริหารการวิจัยและบริการวิชาการ"
+              ></option>
+              <option
+                value="สำนักวิจัย นวัตกรรม และบริการวิชาการ : งานบ่มเพาะและสนับสนุนการพัฒนานวัตกรรม"
+              ></option>
+              <option
+                value="สำนักวิจัย นวัตกรรม และบริการวิชาการ : หน่วยวิศวกรรมเพื่อความรับผิดชอบต่อสังคม"
+              ></option>
+            </datalist>
+            <p class="helper">พิมพ์เพื่อค้นหา แล้วเลือกจากรายการที่แสดง</p>
+          </div>
+        </section>
+
+        <section class="form-card" aria-labelledby="employee-title">
+          <h2 id="employee-title">03&nbsp; ประเภทบุคลากร *</h2>
+          <p class="helper">เลือกประเภทบุคลากรของท่าน 1 รายการ</p>
+          <fieldset class="field">
+            <legend>ประเภทบุคลากร</legend>
+            <div class="option-list">
+              <label class="option"
+                ><input
+                  type="radio"
+                  name="employeeType"
+                  value="ข้าราชการ"
+                  required
+                />ข้าราชการ</label
+              >
+              <label class="option"
+                ><input
+                  type="radio"
+                  name="employeeType"
+                  value="พนักงานมหาวิทยาลัย"
+                />พนักงานมหาวิทยาลัย</label
+              >
+              <label class="option"
+                ><input
+                  type="radio"
+                  name="employeeType"
+                  value="พนักงานมหาวิทยาลัย(ส่วนงาน)"
+                />พนักงานมหาวิทยาลัย (ส่วนงาน)</label
+              >
+              <label class="option"
+                ><input
+                  type="radio"
+                  name="employeeType"
+                  value="ลูกจ้างชั่วคราว"
+                />ลูกจ้างชั่วคราว</label
+              >
+              <label class="option"
+                ><input
+                  type="radio"
+                  name="employeeType"
+                  value="ลูกจ้างประจำ"
+                />ลูกจ้างประจำ</label
+              >
+              <label class="option"
+                ><input
+                  type="radio"
+                  name="employeeType"
+                  value="ลูกจ้างโครงการ"
+                />ลูกจ้างโครงการ</label
+              >
+            </div>
+          </fieldset>
+        </section>
+
+        <section class="form-card" aria-labelledby="loan-title">
+          <h2 id="loan-title">04&nbsp; รายละเอียดการยืมบัตร</h2>
+          <div class="field">
+            <label class="field-label" for="phone">เบอร์โทรศัพท์ *</label>
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              inputmode="tel"
+              autocomplete="tel"
+              maxlength="20"
+              pattern="(0[0-9]{8,9}|[+]66[0-9]{8,9})"
+              placeholder="กรอกเบอร์โทรศัพท์"
+              required
+            />
+          </div>
+          <div class="date-time-row">
+            <div class="field">
+              <label class="field-label" for="loan-date">วันที่ยืมบัตร *</label>
+              <input id="loan-date" name="loanDate" type="date" required />
+            </div>
+            <div class="field">
+              <label class="field-label" for="loan-time">เวลาที่ขอยืม *</label>
+              <input
+                id="loan-time"
+                name="loanTime"
+                type="time"
+                step="60"
+                required
+              />
+            </div>
+          </div>
+          <p class="helper">ใช้รูปแบบเวลา 24 ชั่วโมง เช่น 06:30 หรือ 13:00</p>
+          <div class="field">
+            <label class="field-label" for="card"
+              >เลขบัตรประจำตัวสมาชิก SS *</label
+            >
+            <select id="card" name="card" required>
+              <option value="">เลือกเลขบัตรสมาชิก</option>
+            </select>
+            <p class="helper" id="card-helper" role="status" aria-live="polite">
+              กำลังโหลดสถานะบัตร...
+            </p>
+          </div>
+        </section>
+
+        <section class="form-card" aria-labelledby="activity-title">
+          <h2 id="activity-title">05&nbsp; กิจกรรมที่ท่านประสงค์ใช้บริการ *</h2>
+          <p class="helper">
+            เลือกกิจกรรมที่ต้องการใช้บริการได้มากกว่า 1 รายการ
+          </p>
+          <fieldset class="field">
+            <legend>กิจกรรม (เลือกได้หลายรายการ)</legend>
+            <div class="activity-grid">
+              <label class="option"
+                ><input
+                  type="checkbox"
+                  name="activities"
+                  value="AERO-BOX"
+                />AERO-BOX</label
+              >
+              <label class="option"
+                ><input
+                  type="checkbox"
+                  name="activities"
+                  value="BODY CHALLENGE"
+                />BODY CHALLENGE</label
+              >
+              <label class="option"
+                ><input
+                  type="checkbox"
+                  name="activities"
+                  value="STEP"
+                />STEP</label
+              >
+              <label class="option"
+                ><input
+                  type="checkbox"
+                  name="activities"
+                  value="TABATA(FREE)"
+                />TABATA(FREE)</label
+              >
+              <label class="option"
+                ><input
+                  type="checkbox"
+                  name="activities"
+                  value="ZUMBA"
+                />ZUMBA</label
+              >
+              <label class="option"
+                ><input
+                  type="checkbox"
+                  name="activities"
+                  value="AEROBIC"
+                />AEROBIC</label
+              >
+              <label class="option"
+                ><input
+                  type="checkbox"
+                  name="activities"
+                  value="YOGA"
+                />YOGA</label
+              >
+              <label class="option"
+                ><input
+                  type="checkbox"
+                  name="activities"
+                  value="CIRCUIT"
+                />CIRCUIT</label
+              >
+              <label class="option"
+                ><input
+                  type="checkbox"
+                  name="activities"
+                  value="STEP &amp; TONE"
+                />STEP &amp; TONE</label
+              >
+              <label class="option"
+                ><input
+                  type="checkbox"
+                  name="activities"
+                  value="FITBALL"
+                />FITBALL</label
+              >
+              <label class="option"
+                ><input
+                  type="checkbox"
+                  name="activities"
+                  value="FITNESS"
+                />FITNESS</label
+              >
+              <label class="option"
+                ><input
+                  type="checkbox"
+                  name="activities"
+                  value="SAUNA"
+                />SAUNA</label
+              >
+              <label class="option"
+                ><input
+                  type="checkbox"
+                  name="activities"
+                  value="SWIMING POOL"
+                />SWIMING POOL</label
+              >
+            </div>
+          </fieldset>
+        </section>
+        <div class="actions">
+          <button class="button" id="review-button" type="button">
+            ตรวจสอบข้อมูล
+          </button>
+        </div>
+        <p class="error" id="form-error" role="alert" hidden></p>
+      </form>
+
+      <section
+        class="review-card"
+        id="review-panel"
+        aria-labelledby="review-title"
+        hidden
+      >
+        <h2 id="review-title">ตรวจสอบข้อมูลก่อนส่งคำขอ</h2>
+        <dl class="review-list" id="review-list"></dl>
+        <div class="actions">
+          <button class="button secondary" id="edit-button" type="button">
+            กลับไปแก้ไข
+          </button>
+          <button class="button" id="submit-button" type="button">
+            ยืนยันและส่งคำขอ
+          </button>
+        </div>
+        <p class="disclaimer">โปรดตรวจสอบข้อมูลให้ถูกต้องก่อนส่งคำขอ</p>
+        <p class="error" id="submit-error" role="alert" hidden></p>
+      </section>
+
+      <dialog
+        class="confirm-dialog"
+        id="confirm-dialog"
+        aria-labelledby="confirm-title"
+        aria-describedby="confirm-message"
+      >
+        <h2 id="confirm-title">การรับบัตร</h2>
+        <p class="confirm-message" id="confirm-message">
+          โปรดยื่นหลักฐานการกรอกฟอร์มให้กับพี่ รปภ. และรับบัตรได้ที่เคาน์เตอร์
+          รปภ. หน้าห้อง R104 อาคาร 1 ชั้น 1
+        </p>
+        <label class="acknowledge">
+          <input id="acknowledge" type="checkbox" />
+          <span>อ่านและรับทราบแล้ว</span>
+        </label>
+        <p class="error" id="confirm-error" role="alert" hidden></p>
+        <div class="confirm-actions">
+          <button class="button secondary" id="cancel-confirm" type="button">
+            กลับไปตรวจสอบ
+          </button>
+          <button class="button" id="confirm-submit" type="button" disabled>
+            ยืนยันและส่งคำขอ
+          </button>
+        </div>
+      </dialog>
+
+      <section
+        class="success-card"
+        id="success-panel"
+        aria-labelledby="success-title"
+        hidden
+      >
+        <div class="success-mark" aria-hidden="true">✓</div>
+        <h2 id="success-title">ส่งคำขอยืมบัตรเรียบร้อย</h2>
+        <p id="success-message"></p>
+        <a class="button" id="home-link" href="index.html">กลับหน้าหลัก</a>
+      </section>
+      <a class="back-link" id="back-link" href="index.html">กลับหน้าหลัก</a>
+    </main>
+    <script>
+      (function () {
+        var $ = function (id) {
+          return document.getElementById(id);
+        };
+        var form = $("request-form");
+        var appUrl = document.body.getAttribute("data-app-url") || "";
+        if (appUrl.indexOf("<" + "?=") === 0) appUrl = "";
+        var homeUrl = appUrl ? appUrl + "?page=index" : "index.html";
+        $("back-link").href = homeUrl;
+        $("home-link").href = homeUrl;
+        var sessionToken = sessionStorage.getItem("ssSportSessionToken") || "";
+        $("return-link").href = appUrl
+          ? appUrl + "?page=return-request"
+          : "return-form.html";
+        if (appUrl) {
+          // Apps Script แสดงหน้าใน iframe ต้องเปิดลิงก์ที่หน้าต่างบนสุด
+          $("back-link").target = "_top";
+          $("home-link").target = "_top";
+          $("return-link").target = "_top";
+        }
+        var today = new Date();
+        $("loan-date").min =
+          today.getFullYear() +
+          "-" +
+          String(today.getMonth() + 1).padStart(2, "0") +
+          "-" +
+          String(today.getDate()).padStart(2, "0");
+        form.hidden = true;
+
+        function loadAvailableCards(result) {
+          var select = $("card");
+          var helper = $("card-helper");
+          if (!result || !result.ok || !Array.isArray(result.cards)) {
+            helper.textContent =
+              "โหลดสถานะบัตรไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
+            return;
+          }
+          var availableCards = result.cards.filter(function (card) {
+            return card && card.available;
+          });
+          select.replaceChildren(new Option("เลือกเลขบัตรสมาชิก", ""));
+          availableCards.forEach(function (card) {
+            select.appendChild(new Option(card.card, card.card));
+          });
+          if (!availableCards.length) {
+            select.options[0].textContent = "ไม่มีบัตรว่างในขณะนี้";
+            helper.textContent = "ขณะนี้ไม่มีบัตรว่าง กรุณาลองใหม่ภายหลัง";
+            return;
+          }
+          helper.textContent =
+            "เลือกได้เฉพาะบัตรที่ว่าง ระบบจะตรวจสอบสถานะอีกครั้งก่อนบันทึก";
+        }
+
+        function verifySession() {
+          if (!sessionToken) {
+            if (appUrl) {
+              window.top.location.href = homeUrl;
+              return;
+            }
+            form.hidden = false;
+            $("card-helper").textContent =
+              "กรุณาเข้าสู่ระบบผ่านเว็บไซต์ SS SPORT CENTER ก่อนส่งคำขอ";
+            return;
+          }
+          if (
+            typeof google === "undefined" ||
+            !google.script ||
+            !google.script.run
+          ) {
+            form.hidden = false;
+            $("card-helper").textContent =
+              "ไม่สามารถตรวจสอบการเข้าสู่ระบบได้ กรุณาเปิดผ่านเว็บไซต์ SS SPORT CENTER";
+            return;
+          }
+          google.script.run
+            .withSuccessHandler(function (result) {
+              if (!result || !result.ok) {
+                sessionStorage.removeItem("ssSportSessionToken");
+                window.top.location.href = homeUrl;
+                return;
+              }
+              if (!result.quizCompleted) {
+                window.top.location.href = homeUrl;
+                return;
+              }
+              form.hidden = false;
+              loadAvailableCards(result);
+            })
+            .withFailureHandler(function () {
+              $("card-helper").textContent =
+                "ตรวจสอบการเข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่";
+              form.hidden = false;
+            })
+            .getCardStatusesForSession(sessionToken);
+        }
+        verifySession();
+
+        function formData() {
+          var data = new FormData(form);
+          return {
+            prefix: data.get("prefix"),
+            name: String(data.get("name") || "").trim(),
+            department: String(data.get("department") || "").trim(),
+            employeeType: data.get("employeeType"),
+            phone: String(data.get("phone") || "").trim(),
+            loanDate: data.get("loanDate"),
+            loanTime: data.get("loanTime"),
+            card: data.get("card"),
+            activities: data.getAll("activities"),
+          };
+        }
+        function timeIsAllowed(value) {
+          var parts = value.split(":");
+          var minutes = Number(parts[0]) * 60 + Number(parts[1]);
+          return (
+            (minutes >= 360 && minutes <= 540) ||
+            (minutes >= 720 && minutes <= 1200)
+          );
+        }
+        function addReviewRow(label, value) {
+          var item = document.createElement("div");
+          var term = document.createElement("dt");
+          var detail = document.createElement("dd");
+          item.className = "review-item";
+          term.textContent = label;
+          detail.textContent = value;
+          item.appendChild(term);
+          item.appendChild(detail);
+          $("review-list").appendChild(item);
+        }
+        function validateDepartment() {
+          var input = $("department");
+          var value = input.value.trim();
+          var options = $("department-options").options;
+          input.setCustomValidity("");
+          for (var i = 0; i < options.length; i++) {
+            if (options[i].value === value) return true;
+          }
+          input.setCustomValidity("กรุณาเลือกหน่วยงานจากรายการ");
+          return false;
+        }
+        $("department").addEventListener("input", function () {
+          this.setCustomValidity("");
+        });
+        $("review-button").addEventListener("click", function () {
+          $("loan-time").setCustomValidity("");
+          validateDepartment();
+          if (!form.reportValidity()) return;
+          var values = formData();
+          if (!values.activities.length) {
+            $("form-error").textContent = "กรุณาเลือกกิจกรรมอย่างน้อย 1 รายการ";
+            $("form-error").hidden = false;
+            return;
+          }
+          if (!timeIsAllowed(values.loanTime)) {
+            $("loan-time").setCustomValidity(
+              "เลือกเวลา 06:00–09:00 หรือ 12:00–20:00 น.",
+            );
+            $("loan-time").reportValidity();
+            return;
+          }
+          $("form-error").hidden = true;
+          $("review-list").replaceChildren();
+          addReviewRow("ชื่อ-สกุล", values.prefix + values.name);
+          addReviewRow("ภาควิชา/กลุ่มสาขา/ศูนย์/สำนักงาน", values.department);
+          addReviewRow("ประเภทบุคลากร", values.employeeType);
+          addReviewRow("เบอร์โทรศัพท์", values.phone);
+          addReviewRow("วันที่ยืมบัตร", values.loanDate);
+          addReviewRow("เวลาที่ขอยืม", values.loanTime);
+          addReviewRow("เลขบัตรสมาชิก SS", values.card);
+          addReviewRow("กิจกรรม", values.activities.join(", "));
+          form.hidden = true;
+          $("review-panel").hidden = false;
+          $("step-fill").classList.remove("active");
+          $("step-review").classList.add("active");
+          window.scrollTo(0, 0);
+        });
+        $("edit-button").addEventListener("click", function () {
+          $("review-panel").hidden = true;
+          form.hidden = false;
+          $("step-review").classList.remove("active");
+          $("step-fill").classList.add("active");
+          window.scrollTo(0, 0);
+        });
+        var confirmDialog = $("confirm-dialog");
+        var confirmButton = $("confirm-submit");
+        var acknowledge = $("acknowledge");
+        $("submit-button").addEventListener("click", function () {
+          $("confirm-error").hidden = true;
+          acknowledge.checked = false;
+          confirmButton.disabled = true;
+          confirmDialog.showModal();
+          acknowledge.focus();
+        });
+        $("cancel-confirm").addEventListener("click", function () {
+          confirmDialog.close();
+        });
+        acknowledge.addEventListener("change", function () {
+          confirmButton.disabled = !acknowledge.checked;
+        });
+        confirmButton.addEventListener("click", function () {
+          var button = confirmButton;
+          var error = $("confirm-error");
+          error.hidden = true;
+          if (
+            typeof google === "undefined" ||
+            !google.script ||
+            !google.script.run
+          ) {
+            error.textContent =
+              "ไม่สามารถส่งคำขอจากหน้าแสดงตัวอย่างได้ กรุณาเปิดแบบฟอร์มผ่านเว็บไซต์ SS SPORT CENTER";
+            error.hidden = false;
+            return;
+          }
+          button.disabled = true;
+          button.textContent = "กำลังส่งคำขอ...";
+          google.script.run
+            .withSuccessHandler(function (result) {
+              if (!result || !result.ok) {
+                button.disabled = !acknowledge.checked;
+                button.textContent = "ยืนยันและส่งคำขอ";
+                error.textContent = "ส่งคำขอไม่สำเร็จ กรุณาลองอีกครั้ง";
+                error.hidden = false;
+                return;
+              }
+              confirmDialog.close();
+              $("review-panel").hidden = true;
+              $("success-message").textContent =
+                "บันทึกคำขอสำหรับบัตร " + result.card + " แล้ว";
+              $("success-panel").hidden = false;
+              $("back-link").hidden = true;
+              $("home-link").focus();
+              window.scrollTo(0, 0);
+            })
+            .withFailureHandler(function (err) {
+              button.disabled = !acknowledge.checked;
+              button.textContent = "ยืนยันและส่งคำขอ";
+              error.textContent =
+                (err && err.message) || "ส่งคำขอไม่สำเร็จ กรุณาลองอีกครั้ง";
+              error.hidden = false;
+            })
+            .saveLoanRequest(formData(), sessionToken);
+        });
+      })();
+    </script>
+  </body>
+</html>

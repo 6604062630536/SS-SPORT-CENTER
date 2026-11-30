@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>เข้าสู่ระบบ | SS SPORT CENTER</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: inherit;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: #f5f7fb;
+        color: #1b2d51;
+        font-family: "IBM Plex Sans Thai", system-ui, sans-serif;
+      }
+      .wrap {
+        width: min(100%, 393px);
+        min-height: 100vh;
+        margin: 0 auto;
+        padding: 48px 24px 32px;
+      }
+      .brand-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        min-height: 50px;
+      }
+      .brand-mark {
+        display: block;
+        width: 92px;
+        height: 38px;
+        flex: 0 0 92px;
+        object-fit: contain;
+      }
+      .brand-copy {
+        width: 235px;
+        margin: 0;
+        color: #1b2d51;
+        font-size: 10px;
+        line-height: 15px;
+        text-align: right;
+      }
+      .heading {
+        margin-top: 66px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 32px;
+        line-height: 48px;
+        font-weight: 600;
+      }
+      .intro {
+        margin: 10px 0 0;
+        color: #65738a;
+        font-size: 14px;
+        line-height: 22px;
+      }
+      .login-card {
+        margin-top: 28px;
+        padding: 24px 20px 28px;
+        outline: 1px solid #e3e9f1;
+        outline-offset: -1px;
+        border-radius: 24px;
+        background: #fff;
+      }
+      .field + .field {
+        margin-top: 24px;
+      }
+      .field label {
+        display: block;
+        margin-bottom: 11px;
+        color: #1b2d51;
+        font-size: 13px;
+        line-height: 20px;
+        font-weight: 500;
+      }
+      .field input {
+        width: 100%;
+        height: 54px;
+        padding: 0 16px;
+        border: 1px solid #d5dde8;
+        border-radius: 12px;
+        background: #fbfcfe;
+        color: #1b2d51;
+        font: inherit;
+        font-size: 14px;
+      }
+      .field input::placeholder {
+        color: #65738a;
+      }
+      .field input:focus,
+      button:focus-visible {
+        outline: 2px solid #456aa2;
+        outline-offset: 2px;
+      }
+      .button {
+        width: 100%;
+        min-height: 56px;
+        margin-top: 28px;
+        padding: 14px 16px;
+        border: 0;
+        border-radius: 14px;
+        background: #1b2d51;
+        color: #fff;
+        font: inherit;
+        font-size: 16px;
+        line-height: 24px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .button:disabled {
+        cursor: wait;
+        opacity: 0.65;
+      }
+      .message {
+        min-height: 18px;
+        margin: 22px 8px 0;
+        color: #65738a;
+        font-size: 12px;
+        line-height: 18px;
+        text-align: center;
+      }
+      .message.error {
+        color: #981313;
+      }
+      @media (max-width: 360px) {
+        .wrap {
+          padding-right: 16px;
+          padding-left: 16px;
+        }
+        .heading {
+          margin-top: 54px;
+        }
+      }
+    </style>
+  </head>
+  <body data-app-url="<?= appUrl ?>">
+    <main class="wrap">
+      <header class="brand-row">
+        <img
+          class="brand-mark"
+          src="data:image/png;base64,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"
+          alt="MU Sports Complex"
+        />
+        <p class="brand-copy">
+          ระบบยืมบัตร<br />SS SPORT CENTER<br />สำหรับบุคลากรคณะวิศวกรรมศาสตร์
+        </p>
+      </header>
+
+      <section class="heading" aria-labelledby="login-title">
+        <h1 id="login-title">เข้าสู่ระบบ</h1>
+        <p class="intro">
+          กรอกชื่อ–สกุลและอีเมล<br />เพื่อใช้งานระบบยืม–คืนบัตร
+        </p>
+      </section>
+
+      <form class="login-card" id="login-form">
+        <div class="field">
+          <label for="login-name">ชื่อ-สกุล</label>
+          <input
+            id="login-name"
+            name="fullName"
+            type="text"
+            autocomplete="name"
+            maxlength="120"
+            placeholder="กรอกชื่อและนามสกุล"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="login-email">อีเมล (Email)</label>
+          <input
+            id="login-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            maxlength="254"
+            placeholder="name@example.com"
+            required
+          />
+        </div>
+        <button class="button" id="login-button" type="submit">
+          เข้าสู่ระบบ
+        </button>
+      </form>
+      <p class="message" id="login-message" role="status" aria-live="polite">
+        กรุณากรอกชื่อ–สกุลและอีเมลให้ครบถ้วน
+      </p>
+    </main>
+    <script>
+      (function () {
+        var $ = function (id) {
+          return document.getElementById(id);
+        };
+        var appUrl = document.body.getAttribute("data-app-url") || "";
+        if (appUrl.indexOf("<" + "?=") === 0) appUrl = "";
+        var indexUrl = appUrl ? appUrl + "?page=index" : "index.html";
+        var sessionKey = "ssSportSessionToken";
+
+        function showMessage(message, isError) {
+          var element = $("login-message");
+          element.textContent = message;
+          element.classList.toggle("error", Boolean(isError));
+        }
+
+        function goToIndex() {
+          window.top.location.href = indexUrl;
+        }
+
+        function googleScriptAvailable() {
+          return (
+            typeof google !== "undefined" && google.script && google.script.run
+          );
+        }
+
+        var savedToken = sessionStorage.getItem(sessionKey);
+        if (savedToken && googleScriptAvailable()) {
+          google.script.run
+            .withSuccessHandler(function (result) {
+              if (result && result.ok) {
+                goToIndex();
+                return;
+              }
+              sessionStorage.removeItem(sessionKey);
+            })
+            .withFailureHandler(function () {
+              showMessage(
+                "ตรวจสอบเซสชันไม่สำเร็จ กรุณากรอกข้อมูลเพื่อเข้าสู่ระบบ",
+                true,
+              );
+            })
+            .validateSession(savedToken);
+        }
+
+        $("login-form").addEventListener("submit", function (event) {
+          event.preventDefault();
+          if (!googleScriptAvailable()) {
+            showMessage("กรุณาเปิดระบบผ่านเว็บไซต์ SS SPORT CENTER", true);
+            return;
+          }
+
+          var button = $("login-button");
+          button.disabled = true;
+          button.textContent = "กำลังตรวจสอบ...";
+          showMessage("กำลังตรวจสอบข้อมูล...", false);
+          google.script.run
+            .withSuccessHandler(function (result) {
+              button.disabled = false;
+              button.textContent = "เข้าสู่ระบบ";
+              if (!result || !result.success || !result.token) {
+                showMessage(
+                  (result && result.message) || "เข้าสู่ระบบไม่สำเร็จ",
+                  true,
+                );
+                return;
+              }
+              sessionStorage.setItem(sessionKey, result.token);
+              goToIndex();
+            })
+            .withFailureHandler(function (error) {
+              button.disabled = false;
+              button.textContent = "เข้าสู่ระบบ";
+              showMessage(
+                (error && error.message) ||
+                  "เชื่อมต่อระบบไม่สำเร็จ กรุณาลองใหม่",
+                true,
+              );
+            })
+            .loginUser($("login-name").value, $("login-email").value);
+        });
+      })();
+    </script>
+  </body>
+</html>
