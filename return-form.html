@@ -276,7 +276,7 @@
       }
     </style>
   </head>
-  <body data-app-url="<?= appUrl ?>">
+  <body data-app-url="<?= appUrl ?>" data-token="<?= token ?>">
     <main class="wrap">
       <header>
         <p class="brand">SS SPORT CENTER</p>
@@ -485,12 +485,26 @@
         var form = $("return-form");
         var appUrl = document.body.getAttribute("data-app-url") || "";
         if (appUrl.indexOf("<" + "?=") === 0) appUrl = "";
-        var homeUrl = appUrl ? appUrl + "?page=index" : "index.html";
+        var sessionToken = (function () {
+          var token = document.body.getAttribute("data-token") || "";
+          if (token.indexOf("<" + "?") === 0) token = "";
+          if (!token) {
+            try {
+              token = sessionStorage.getItem("ssSportSessionToken") || "";
+            } catch (e) {}
+          }
+          return token;
+        })();
+        var tokenQuery = sessionToken
+          ? "&token=" + encodeURIComponent(sessionToken)
+          : "";
+        var homeUrl = appUrl
+          ? appUrl + "?page=index" + tokenQuery
+          : "index.html";
         $("home-link").href = homeUrl;
         $("back-link").href = homeUrl;
-        var sessionToken = sessionStorage.getItem("ssSportSessionToken") || "";
         $("loan-link").href = appUrl
-          ? appUrl + "?page=request"
+          ? appUrl + "?page=request" + tokenQuery
           : "request-form.html";
         if (appUrl) {
           // Apps Script แสดงหน้าใน iframe ต้องเปิดลิงก์ที่หน้าต่างบนสุด
@@ -511,8 +525,7 @@
           var select = $("card");
           var helper = $("card-helper");
           if (!result || !result.ok || !Array.isArray(result.cards)) {
-            helper.textContent =
-              "โหลดสถานะบัตรไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
+            helper.textContent = "โหลดสถานะบัตรไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
             return;
           }
           var borrowedCards = result.cards.filter(function (card) {

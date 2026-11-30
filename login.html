@@ -154,7 +154,7 @@
       }
     </style>
   </head>
-  <body data-app-url="<?= appUrl ?>">
+  <body data-app-url="<?= appUrl ?>" data-token="<?= token ?>">
     <main class="wrap">
       <header class="brand-row">
         <img
@@ -217,14 +217,46 @@
         var indexUrl = appUrl ? appUrl + "?page=index" : "index.html";
         var sessionKey = "ssSportSessionToken";
 
+        function storeToken(token) {
+          try {
+            sessionStorage.setItem(sessionKey, token);
+          } catch (e) {}
+        }
+
+        function readToken() {
+          var token = document.body.getAttribute("data-token") || "";
+          if (token.indexOf("<" + "?") === 0) token = "";
+          if (!token) {
+            try {
+              token = sessionStorage.getItem(sessionKey) || "";
+            } catch (e) {}
+          }
+          return token;
+        }
+
+        function clearToken() {
+          try {
+            sessionStorage.removeItem(sessionKey);
+          } catch (e) {}
+        }
+
         function showMessage(message, isError) {
           var element = $("login-message");
           element.textContent = message;
           element.classList.toggle("error", Boolean(isError));
         }
 
-        function goToIndex() {
-          window.top.location.href = indexUrl;
+        function goToIndex(token) {
+          var url =
+            indexUrl +
+            (indexUrl.indexOf("?") === -1 ? "?" : "&") +
+            "token=" +
+            encodeURIComponent(token);
+          try {
+            window.top.location.href = url;
+          } catch (e) {
+            window.location.href = url;
+          }
         }
 
         function googleScriptAvailable() {
@@ -233,15 +265,16 @@
           );
         }
 
-        var savedToken = sessionStorage.getItem(sessionKey);
+        var savedToken = readToken();
         if (savedToken && googleScriptAvailable()) {
           google.script.run
             .withSuccessHandler(function (result) {
               if (result && result.ok) {
-                goToIndex();
+                storeToken(savedToken);
+                goToIndex(savedToken);
                 return;
               }
-              sessionStorage.removeItem(sessionKey);
+              clearToken();
             })
             .withFailureHandler(function () {
               showMessage(
@@ -274,8 +307,8 @@
                 );
                 return;
               }
-              sessionStorage.setItem(sessionKey, result.token);
-              goToIndex();
+              storeToken(result.token);
+              goToIndex(result.token);
             })
             .withFailureHandler(function (error) {
               button.disabled = false;

@@ -131,6 +131,7 @@ function doGet(e) {
   var page = pages[p.page] || pages.login;
   var template = HtmlService.createTemplateFromFile(page);
   template.appUrl = ScriptApp.getService().getUrl() || "";
+  template.token = String(p.token || "").replace(/[^a-zA-Z0-9\-]/g, "");
   return template
     .evaluate()
     .addMetaTag(
