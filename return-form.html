@@ -9,7 +9,7 @@
     <title>ขอคืนบัตร | SS SPORT CENTER</title>
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Inter:wght@600&display=swap"
     />
     <style>
       :root {
@@ -240,25 +240,151 @@
         line-height: 21px;
         overflow-wrap: anywhere;
       }
-      .success-card {
-        text-align: center;
+      .success-page {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
       }
-      .success-mark {
-        display: grid;
-        width: 52px;
-        height: 52px;
-        margin: 4px auto 14px;
-        place-items: center;
+      .success-heading {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .success-brand {
+        margin: 0;
+        font-size: 12px;
+        line-height: 18px;
+        font-weight: 600;
+      }
+      .success-state {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        color: #27784a;
+        font-size: 12px;
+        line-height: 18px;
+        font-weight: 500;
+      }
+      .success-state span {
+        width: 7px;
+        height: 7px;
         border-radius: 50%;
-        background: #ddf5e5;
-        color: #21633e;
-        font-size: 28px;
+        background: #27784a;
       }
-      .success-card p {
-        margin: 0 0 18px;
+      .success-heading h1 {
+        margin: 0;
+        font-size: 26px;
+        line-height: 39px;
+      }
+      .success-intro {
+        margin: 0;
         color: #65738a;
         font-size: 13px;
         line-height: 20px;
+      }
+      .success-ticket {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 20px;
+        border-radius: 20px;
+        background: #1b2d51;
+        color: #fff;
+      }
+      .success-ticket-heading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        line-height: 20px;
+        font-weight: 500;
+      }
+      .success-ticket-icon {
+        display: grid;
+        width: 28px;
+        height: 28px;
+        flex: 0 0 auto;
+        place-items: center;
+        border-radius: 7px;
+        background: #fff;
+        color: #111;
+      }
+      .success-ticket-label {
+        margin: 0;
+        color: #c2cee3;
+        font-size: 11px;
+        line-height: 17px;
+      }
+      .success-ticket-number {
+        margin: 0;
+        font-family: Inter, sans-serif;
+        font-size: 34px;
+        line-height: 51px;
+        font-weight: 600;
+        letter-spacing: 3px;
+      }
+      .success-info {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 20px;
+        border-radius: 20px;
+        background: #fff;
+      }
+      .success-info h2 {
+        margin: 0;
+        font-size: 17px;
+        line-height: 26px;
+        font-weight: 600;
+      }
+      .success-field {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: 3px;
+        overflow-wrap: anywhere;
+      }
+      .success-field span {
+        color: #65738a;
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .success-field strong {
+        color: #1b2d51;
+        font-size: 15px;
+        line-height: 23px;
+        font-weight: 500;
+        overflow-wrap: anywhere;
+      }
+      .success-divider {
+        height: 1px;
+        flex: 0 0 auto;
+        background: #e8edf4;
+      }
+      .success-details {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      .success-details .success-field {
+        flex: 1 1 0;
+      }
+      .success-details .success-field strong {
+        font-size: 16px;
+        line-height: 24px;
+      }
+      .success-format {
+        color: #65738a;
+        font-size: 10px;
+        line-height: 15px;
+      }
+      .success-home {
+        min-height: 51px;
+        padding: 14px;
+        border-radius: 14px;
+        font-size: 15px;
+        line-height: 23px;
       }
       .back-link {
         display: block;
@@ -278,7 +404,7 @@
   </head>
   <body data-app-url="<?= appUrl ?>" data-token="<?= token ?>">
     <main class="wrap">
-      <header>
+      <header id="form-header">
         <p class="brand">SS SPORT CENTER</p>
         <h1>กรอกข้อมูลยืม–คืนบัตร</h1>
         <p class="intro">
@@ -465,15 +591,68 @@
       </section>
 
       <section
-        class="card success-card"
+        class="success-page"
         id="success-panel"
         aria-labelledby="success-title"
         hidden
       >
-        <div class="success-mark" aria-hidden="true">✓</div>
-        <h2 id="success-title">คืนบัตรเรียบร้อย</h2>
-        <p id="success-message"></p>
-        <a class="button" id="home-link" href="index.html">กลับหน้าหลัก</a>
+        <div class="success-heading">
+          <p class="success-brand">SS SPORT CENTER</p>
+          <p class="success-state">
+            <span aria-hidden="true"></span>ส่งคำขอเรียบร้อยแล้ว
+          </p>
+          <h1 id="success-title">สรุปคำขอคืนบัตร</h1>
+          <p class="success-intro">ตรวจสอบรายละเอียดคำขอของคุณด้านล่าง</p>
+        </div>
+        <section class="success-ticket" aria-label="บัตรสมาชิก">
+          <div class="success-ticket-heading">
+            <span class="success-ticket-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M3 4h18a1 1 0 011 1v3H2V5a1 1 0 011-1zm-1 6h20v9a1 1 0 01-1-1H3a1 1 0 01-1-1zm3 5v2h4v-2z"
+                />
+              </svg>
+            </span>
+            <span>บัตรสมาชิก SS</span>
+          </div>
+          <p class="success-ticket-label">เลขบัตรประจำตัวสมาชิก SS</p>
+          <p class="success-ticket-number" id="success-card-number"></p>
+        </section>
+        <section class="success-info" aria-labelledby="success-user-title">
+          <h2 id="success-user-title">ข้อมูลผู้คืน</h2>
+          <div class="success-field">
+            <span>ชื่อ-สกุล</span>
+            <strong id="summary-name"></strong>
+          </div>
+          <div class="success-divider"></div>
+          <div class="success-field">
+            <span>ภาควิชา/กลุ่มสาขา/ศูนย์/สำนักงาน</span>
+            <strong id="summary-department"></strong>
+          </div>
+        </section>
+        <section class="success-info" aria-labelledby="success-return-title">
+          <h2 id="success-return-title">รายละเอียดการคืนบัตร</h2>
+          <div class="success-field">
+            <span>มีความประสงค์</span>
+            <strong>ขอคืนบัตร</strong>
+          </div>
+          <div class="success-divider"></div>
+          <div class="success-details">
+            <div class="success-field">
+              <span>วันที่คืนบัตร</span>
+              <strong id="summary-date"></strong>
+              <span class="success-format">mm/dd/yy</span>
+            </div>
+            <div class="success-field">
+              <span>เวลาที่คืนบัตร</span>
+              <strong id="summary-time"></strong>
+              <span class="success-format">24 ชั่วโมง (HH:mm)</span>
+            </div>
+          </div>
+        </section>
+        <a class="button success-home" id="home-link" href="index.html"
+          >กลับหน้าหลัก</a
+        >
       </section>
       <a class="back-link" id="back-link" href="index.html">กลับหน้าหลัก</a>
     </main>
@@ -544,6 +723,16 @@
           helper.textContent = "เลือกได้เฉพาะบัตรที่กำลังถูกยืม";
         }
 
+        function applyUserProfile(profile) {
+          if (!profile) return;
+          $("name").value = profile.name || "";
+          $("department").value = profile.department || "";
+          var prefixes = form.querySelectorAll('input[name="prefix"]');
+          for (var i = 0; i < prefixes.length; i++) {
+            prefixes[i].checked = prefixes[i].value === profile.prefix;
+          }
+        }
+
         function verifySession() {
           if (!sessionToken) {
             if (appUrl) {
@@ -577,6 +766,7 @@
                 return;
               }
               form.hidden = false;
+              applyUserProfile(result.profile);
               loadBorrowedCards(result);
             })
             .withFailureHandler(function () {
@@ -598,6 +788,12 @@
             returnTime: data.get("returnTime"),
             card: data.get("card"),
           };
+        }
+        function formatSummaryDate(value) {
+          var parts = String(value || "").split("-");
+          return parts.length === 3
+            ? parts[1] + "/" + parts[2] + "/" + parts[0].slice(-2)
+            : String(value || "");
         }
         function addReviewRow(label, value) {
           var item = document.createElement("div");
@@ -662,6 +858,7 @@
             error.hidden = false;
             return;
           }
+          var submittedValues = formData();
           button.disabled = true;
           button.textContent = "กำลังส่งคำขอ...";
           google.script.run
@@ -673,9 +870,17 @@
                 error.hidden = false;
                 return;
               }
+              $("form-header").hidden = true;
               $("review-panel").hidden = true;
-              $("success-message").textContent =
-                "บันทึกการคืนบัตร " + result.card + " แล้ว";
+              $("success-card-number").textContent = result.card;
+              $("summary-name").textContent =
+                submittedValues.prefix + submittedValues.name;
+              $("summary-department").textContent =
+                submittedValues.department;
+              $("summary-date").textContent = formatSummaryDate(
+                submittedValues.returnDate,
+              );
+              $("summary-time").textContent = submittedValues.returnTime;
               $("success-panel").hidden = false;
               $("back-link").hidden = true;
               window.scrollTo(0, 0);
@@ -687,7 +892,7 @@
                 (err && err.message) || "ส่งคำขอไม่สำเร็จ กรุณาลองอีกครั้ง";
               error.hidden = false;
             })
-            .saveReturnRequest(formData(), sessionToken);
+            .saveReturnRequest(submittedValues, sessionToken);
         });
       })();
     </script>

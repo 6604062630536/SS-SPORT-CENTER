@@ -9,7 +9,7 @@
     <title>ขอยืมบัตร | SS SPORT CENTER</title>
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Inter:wght@600&display=swap"
     />
     <style>
       :root {
@@ -77,16 +77,14 @@
         line-height: 17px;
       }
       .form-card,
-      .review-card,
-      .success-card {
+      .review-card {
         margin-top: 20px;
         padding: 20px;
         border-radius: 20px;
         background: #fff;
       }
       .form-card h2,
-      .review-card h2,
-      .success-card h2 {
+      .review-card h2 {
         margin: 0 0 14px;
         font-size: 17px;
         line-height: 26px;
@@ -239,16 +237,12 @@
           grid-template-columns: 1fr;
         }
       }
-      .option-list,
-      .activity-grid {
+      .option-list {
         display: grid;
         gap: 8px;
       }
       .option-list {
         grid-template-columns: 1fr;
-      }
-      .activity-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .option {
         min-height: 44px;
@@ -333,25 +327,151 @@
         line-height: 21px;
         overflow-wrap: anywhere;
       }
-      .success-card {
-        text-align: center;
+      .success-page {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
       }
-      .success-mark {
-        display: grid;
-        width: 52px;
-        height: 52px;
-        margin: 4px auto 14px;
-        place-items: center;
+      .success-heading {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .success-brand {
+        margin: 0;
+        font-size: 12px;
+        line-height: 18px;
+        font-weight: 600;
+      }
+      .success-state {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        color: #27784a;
+        font-size: 12px;
+        line-height: 18px;
+        font-weight: 500;
+      }
+      .success-state span {
+        width: 7px;
+        height: 7px;
         border-radius: 50%;
-        background: #ddf5e5;
-        color: #21633e;
-        font-size: 28px;
+        background: #27784a;
       }
-      .success-card p {
-        margin: 0 0 18px;
+      .success-heading h1 {
+        margin: 0;
+        font-size: 26px;
+        line-height: 39px;
+      }
+      .success-intro {
+        margin: 0;
         color: #65738a;
         font-size: 13px;
         line-height: 20px;
+      }
+      .success-ticket {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 20px;
+        border-radius: 20px;
+        background: #1b2d51;
+        color: #fff;
+      }
+      .success-ticket-heading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        line-height: 20px;
+        font-weight: 500;
+      }
+      .success-ticket-icon {
+        display: grid;
+        width: 28px;
+        height: 28px;
+        flex: 0 0 auto;
+        place-items: center;
+        border-radius: 7px;
+        background: #fff;
+        color: #111;
+      }
+      .success-ticket-label {
+        margin: 0;
+        color: #c2cee3;
+        font-size: 11px;
+        line-height: 17px;
+      }
+      .success-ticket-number {
+        margin: 0;
+        font-family: Inter, sans-serif;
+        font-size: 34px;
+        line-height: 51px;
+        font-weight: 600;
+        letter-spacing: 3px;
+      }
+      .success-info {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 20px;
+        border-radius: 20px;
+        background: #fff;
+      }
+      .success-info h2 {
+        margin: 0;
+        font-size: 17px;
+        line-height: 26px;
+        font-weight: 600;
+      }
+      .success-field {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: 3px;
+        overflow-wrap: anywhere;
+      }
+      .success-field span {
+        color: #65738a;
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .success-field strong {
+        color: #1b2d51;
+        font-size: 15px;
+        line-height: 23px;
+        font-weight: 500;
+        overflow-wrap: anywhere;
+      }
+      .success-divider {
+        height: 1px;
+        flex: 0 0 auto;
+        background: #e8edf4;
+      }
+      .success-details {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      .success-details .success-field {
+        flex: 1 1 0;
+      }
+      .success-details .success-field strong {
+        font-size: 16px;
+        line-height: 24px;
+      }
+      .success-format {
+        color: #65738a;
+        font-size: 10px;
+        line-height: 15px;
+      }
+      .success-home {
+        min-height: 51px;
+        padding: 14px;
+        border-radius: 14px;
+        font-size: 15px;
+        line-height: 23px;
       }
       .back-link {
         display: block;
@@ -366,15 +486,17 @@
           padding-right: 16px;
           padding-left: 16px;
         }
-        .activity-grid {
-          grid-template-columns: 1fr;
-        }
       }
     </style>
   </head>
-  <body data-app-url="<?= appUrl ?>" data-token="<?= token ?>">
+  <body
+    data-app-url="<?= appUrl ?>"
+    data-token="<?= token ?>"
+    data-card="<?= card ?>"
+    data-slot="<?= slot ?>"
+  >
     <main class="wrap">
-      <header>
+      <header id="form-header">
         <p class="brand">SS SPORT CENTER</p>
         <h1>กรอกข้อมูลยืมบัตร</h1>
         <p class="intro">
@@ -537,6 +659,13 @@
                 ><input
                   type="radio"
                   name="employeeType"
+                  value="พนักงานส่วนงาน"
+                />พนักงานส่วนงาน</label
+              >
+              <label class="option"
+                ><input
+                  type="radio"
+                  name="employeeType"
                   value="ลูกจ้างชั่วคราว"
                 />ลูกจ้างชั่วคราว</label
               >
@@ -553,6 +682,27 @@
                   name="employeeType"
                   value="ลูกจ้างโครงการ"
                 />ลูกจ้างโครงการ</label
+              >
+              <label class="option"
+                ><input
+                  type="radio"
+                  name="employeeType"
+                  value="ลูกจ้างเงินงบประมาณ"
+                />ลูกจ้างเงินงบประมาณ</label
+              >
+              <label class="option"
+                ><input
+                  type="radio"
+                  name="employeeType"
+                  value="ลูกจ้างเงินรายได้"
+                />ลูกจ้างเงินรายได้</label
+              >
+              <label class="option"
+                ><input
+                  type="radio"
+                  name="employeeType"
+                  value="อื่นๆ"
+                />อื่นๆ</label
               >
             </div>
           </fieldset>
@@ -604,108 +754,6 @@
           </div>
         </section>
 
-        <section class="form-card" aria-labelledby="activity-title">
-          <h2 id="activity-title">05&nbsp; กิจกรรมที่ท่านประสงค์ใช้บริการ *</h2>
-          <p class="helper">
-            เลือกกิจกรรมที่ต้องการใช้บริการได้มากกว่า 1 รายการ
-          </p>
-          <fieldset class="field">
-            <legend>กิจกรรม (เลือกได้หลายรายการ)</legend>
-            <div class="activity-grid">
-              <label class="option"
-                ><input
-                  type="checkbox"
-                  name="activities"
-                  value="AERO-BOX"
-                />AERO-BOX</label
-              >
-              <label class="option"
-                ><input
-                  type="checkbox"
-                  name="activities"
-                  value="BODY CHALLENGE"
-                />BODY CHALLENGE</label
-              >
-              <label class="option"
-                ><input
-                  type="checkbox"
-                  name="activities"
-                  value="STEP"
-                />STEP</label
-              >
-              <label class="option"
-                ><input
-                  type="checkbox"
-                  name="activities"
-                  value="TABATA(FREE)"
-                />TABATA(FREE)</label
-              >
-              <label class="option"
-                ><input
-                  type="checkbox"
-                  name="activities"
-                  value="ZUMBA"
-                />ZUMBA</label
-              >
-              <label class="option"
-                ><input
-                  type="checkbox"
-                  name="activities"
-                  value="AEROBIC"
-                />AEROBIC</label
-              >
-              <label class="option"
-                ><input
-                  type="checkbox"
-                  name="activities"
-                  value="YOGA"
-                />YOGA</label
-              >
-              <label class="option"
-                ><input
-                  type="checkbox"
-                  name="activities"
-                  value="CIRCUIT"
-                />CIRCUIT</label
-              >
-              <label class="option"
-                ><input
-                  type="checkbox"
-                  name="activities"
-                  value="STEP &amp; TONE"
-                />STEP &amp; TONE</label
-              >
-              <label class="option"
-                ><input
-                  type="checkbox"
-                  name="activities"
-                  value="FITBALL"
-                />FITBALL</label
-              >
-              <label class="option"
-                ><input
-                  type="checkbox"
-                  name="activities"
-                  value="FITNESS"
-                />FITNESS</label
-              >
-              <label class="option"
-                ><input
-                  type="checkbox"
-                  name="activities"
-                  value="SAUNA"
-                />SAUNA</label
-              >
-              <label class="option"
-                ><input
-                  type="checkbox"
-                  name="activities"
-                  value="SWIMING POOL"
-                />SWIMING POOL</label
-              >
-            </div>
-          </fieldset>
-        </section>
         <div class="actions">
           <button class="button" id="review-button" type="button">
             ตรวจสอบข้อมูล
@@ -761,15 +809,78 @@
       </dialog>
 
       <section
-        class="success-card"
+        class="success-page"
         id="success-panel"
         aria-labelledby="success-title"
         hidden
       >
-        <div class="success-mark" aria-hidden="true">✓</div>
-        <h2 id="success-title">ส่งคำขอยืมบัตรเรียบร้อย</h2>
-        <p id="success-message"></p>
-        <a class="button" id="home-link" href="index.html">กลับหน้าหลัก</a>
+        <div class="success-heading">
+          <p class="success-brand">SS SPORT CENTER</p>
+          <p class="success-state">
+            <span aria-hidden="true"></span>ส่งคำขอเรียบร้อยแล้ว
+          </p>
+          <h1 id="success-title">สรุปคำขอยืมบัตร</h1>
+          <p class="success-intro">ตรวจสอบรายละเอียดคำขอของคุณด้านล่าง</p>
+        </div>
+        <section class="success-ticket" aria-label="บัตรสมาชิก">
+          <div class="success-ticket-heading">
+            <span class="success-ticket-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M3 4h18a1 1 0 011 1v3H2V5a1 1 0 011-1zm-1 6h20v9a1 1 0 01-1-1H3a1 1 0 01-1-1zm3 5v2h4v-2z"
+                />
+              </svg>
+            </span>
+            <span>บัตรสมาชิก SS</span>
+          </div>
+          <p class="success-ticket-label">เลขบัตรประจำตัวสมาชิก SS</p>
+          <p class="success-ticket-number" id="success-card-number"></p>
+        </section>
+        <section class="success-info" aria-labelledby="success-user-title">
+          <h2 id="success-user-title">ข้อมูลผู้ยืม</h2>
+          <div class="success-field">
+            <span>ชื่อ-สกุล</span>
+            <strong id="summary-name"></strong>
+          </div>
+          <div class="success-divider"></div>
+          <div class="success-field">
+            <span>ภาควิชา/กลุ่มสาขา/ศูนย์/สำนักงาน</span>
+            <strong id="summary-department"></strong>
+          </div>
+          <div class="success-divider"></div>
+          <div class="success-field">
+            <span>ประเภทบุคลากร</span>
+            <strong id="summary-employee-type"></strong>
+          </div>
+          <div class="success-divider"></div>
+          <div class="success-field">
+            <span>เบอร์โทรศัพท์</span>
+            <strong id="summary-phone"></strong>
+          </div>
+        </section>
+        <section class="success-info" aria-labelledby="success-loan-title">
+          <h2 id="success-loan-title">รายละเอียดการยืม</h2>
+          <div class="success-field">
+            <span>มีความประสงค์</span>
+            <strong>ขอยืมบัตร</strong>
+          </div>
+          <div class="success-divider"></div>
+          <div class="success-details">
+            <div class="success-field">
+              <span>วันที่ยืมบัตร</span>
+              <strong id="summary-date"></strong>
+              <span class="success-format">mm/dd/yy</span>
+            </div>
+            <div class="success-field">
+              <span>เวลาที่ขอยืม</span>
+              <strong id="summary-time"></strong>
+              <span class="success-format">24 ชั่วโมง (HH:mm)</span>
+            </div>
+          </div>
+        </section>
+        <a class="button success-home" id="home-link" href="index.html"
+          >กลับหน้าหลัก</a
+        >
       </section>
       <a class="back-link" id="back-link" href="index.html">กลับหน้าหลัก</a>
     </main>
@@ -781,6 +892,8 @@
         var form = $("request-form");
         var appUrl = document.body.getAttribute("data-app-url") || "";
         if (appUrl.indexOf("<" + "?=") === 0) appUrl = "";
+        var requestedCard = document.body.getAttribute("data-card") || "";
+        var requestedSlot = document.body.getAttribute("data-slot") || "";
         var sessionToken = (function () {
           var token = document.body.getAttribute("data-token") || "";
           if (token.indexOf("<" + "?") === 0) token = "";
@@ -808,36 +921,122 @@
           $("home-link").target = "_top";
           $("return-link").target = "_top";
         }
-        var today = new Date();
-        $("loan-date").min =
-          today.getFullYear() +
-          "-" +
-          String(today.getMonth() + 1).padStart(2, "0") +
-          "-" +
-          String(today.getDate()).padStart(2, "0");
+        var todayValue = "";
         form.hidden = true;
 
-        function loadAvailableCards(result) {
+        var cardStatuses = [];
+
+        function defaultLoanTime(serverTime, slot) {
+          if (!/^\d{2}:\d{2}$/.test(serverTime || "")) return "";
+          var parts = serverTime.split(":");
+          var minutes = Number(parts[0]) * 60 + Number(parts[1]);
+          if (slot === "morning") {
+            if (minutes < 360) return "06:00";
+            return minutes <= 540 ? serverTime : "";
+          }
+          if (slot === "afternoon") {
+            if (minutes < 720) return "12:00";
+            return minutes <= 1200 ? serverTime : "";
+          }
+          if (minutes < 360) return "06:00";
+          if (minutes <= 540) return serverTime;
+          if (minutes < 720) return "12:00";
+          return minutes <= 1200 ? serverTime : "";
+        }
+
+        function applyUserProfile(profile) {
+          if (!profile) return;
+          $("name").value = profile.name || "";
+          $("department").value = profile.department || "";
+          var prefixes = form.querySelectorAll('input[name="prefix"]');
+          for (var i = 0; i < prefixes.length; i++) {
+            prefixes[i].checked = prefixes[i].value === profile.prefix;
+          }
+          var employeeTypes = form.querySelectorAll(
+            'input[name="employeeType"]',
+          );
+          for (var j = 0; j < employeeTypes.length; j++) {
+            employeeTypes[j].checked =
+              employeeTypes[j].value === profile.employeeType;
+          }
+        }
+
+        function selectedSlot() {
+          var value = $("loan-time").value;
+          if (!/^\d{2}:\d{2}$/.test(value)) return "";
+          var parts = value.split(":");
+          var minutes = Number(parts[0]) * 60 + Number(parts[1]);
+          if (minutes >= 360 && minutes <= 540) return "morning";
+          if (minutes >= 720 && minutes <= 1200) return "afternoon";
+          return "";
+        }
+
+        function refreshAvailableCards() {
           var select = $("card");
+          var helper = $("card-helper");
+          var previousCard = select.value || requestedCard;
+          var date = $("loan-date").value;
+          var slot = selectedSlot();
+          var availableCards = cardStatuses;
+          var isTodaySlot = date === todayValue && slot;
+          if (isTodaySlot) {
+            availableCards = cardStatuses.filter(function (card) {
+              return card.slots && card.slots[slot] === "free";
+            });
+          }
+
+          select.replaceChildren(new Option("เลือกเลขบัตรสมาชิก", ""));
+          availableCards.forEach(function (card) {
+            select.appendChild(new Option(card.card, card.card));
+          });
+          if (
+            previousCard &&
+            availableCards.some(function (card) {
+              return card.card === previousCard;
+            })
+          ) {
+            select.value = previousCard;
+          }
+
+          if (!availableCards.length) {
+            select.options[0].textContent = "ไม่มีบัตรว่างในรอบนี้";
+            var state =
+              cardStatuses.length &&
+              cardStatuses[0].slots &&
+              cardStatuses[0].slots[slot];
+            helper.textContent =
+              state === "closed"
+                ? "รอบนี้หมดเวลาแล้ว ไม่สามารถยืมบัตรได้"
+                : "ขณะนี้ไม่มีบัตรว่างในรอบนี้";
+            return;
+          }
+          helper.textContent = isTodaySlot
+            ? "แสดงเฉพาะบัตรที่ว่างในรอบนี้ ระบบจะตรวจสอบอีกครั้งก่อนบันทึก"
+            : "ระบบจะตรวจสอบสถานะบัตรอีกครั้งก่อนบันทึก";
+        }
+
+        function loadAvailableCards(result) {
           var helper = $("card-helper");
           if (!result || !result.ok || !Array.isArray(result.cards)) {
             helper.textContent = "โหลดสถานะบัตรไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
             return;
           }
-          var availableCards = result.cards.filter(function (card) {
-            return card && card.available;
-          });
-          select.replaceChildren(new Option("เลือกเลขบัตรสมาชิก", ""));
-          availableCards.forEach(function (card) {
-            select.appendChild(new Option(card.card, card.card));
-          });
-          if (!availableCards.length) {
-            select.options[0].textContent = "ไม่มีบัตรว่างในขณะนี้";
-            helper.textContent = "ขณะนี้ไม่มีบัตรว่าง กรุณาลองใหม่ภายหลัง";
+          if (!result.date || !result.time || !result.profile) {
+            helper.textContent =
+              "โหลดข้อมูลผู้ใช้หรือวันและเวลาไม่สำเร็จ กรุณาโหลดหน้าใหม่";
             return;
           }
-          helper.textContent =
-            "เลือกได้เฉพาะบัตรที่ว่าง ระบบจะตรวจสอบสถานะอีกครั้งก่อนบันทึก";
+          todayValue = result.date;
+          $("loan-date").min = todayValue;
+          $("loan-date").max = todayValue;
+          $("loan-date").value = todayValue;
+          $("loan-time").value = defaultLoanTime(result.time, requestedSlot);
+          applyUserProfile(result.profile);
+          cardStatuses = result.cards;
+          refreshAvailableCards();
+          if (!$("loan-time").value) {
+            helper.textContent = "วันนี้อยู่นอกช่วงเวลาที่สามารถยืมบัตรได้";
+          }
         }
 
         function verifySession() {
@@ -883,6 +1082,8 @@
             .getCardStatusesForSession(sessionToken);
         }
         verifySession();
+        $("loan-date").addEventListener("change", refreshAvailableCards);
+        $("loan-time").addEventListener("change", refreshAvailableCards);
 
         function formData() {
           var data = new FormData(form);
@@ -895,8 +1096,13 @@
             loanDate: data.get("loanDate"),
             loanTime: data.get("loanTime"),
             card: data.get("card"),
-            activities: data.getAll("activities"),
           };
+        }
+        function formatSummaryDate(value) {
+          var parts = String(value || "").split("-");
+          return parts.length === 3
+            ? parts[1] + "/" + parts[2] + "/" + parts[0].slice(-2)
+            : String(value || "");
         }
         function timeIsAllowed(value) {
           var parts = value.split(":");
@@ -936,11 +1142,6 @@
           validateDepartment();
           if (!form.reportValidity()) return;
           var values = formData();
-          if (!values.activities.length) {
-            $("form-error").textContent = "กรุณาเลือกกิจกรรมอย่างน้อย 1 รายการ";
-            $("form-error").hidden = false;
-            return;
-          }
           if (!timeIsAllowed(values.loanTime)) {
             $("loan-time").setCustomValidity(
               "เลือกเวลา 06:00–09:00 หรือ 12:00–20:00 น.",
@@ -957,7 +1158,6 @@
           addReviewRow("วันที่ยืมบัตร", values.loanDate);
           addReviewRow("เวลาที่ขอยืม", values.loanTime);
           addReviewRow("เลขบัตรสมาชิก SS", values.card);
-          addReviewRow("กิจกรรม", values.activities.join(", "));
           form.hidden = true;
           $("review-panel").hidden = false;
           $("step-fill").classList.remove("active");
@@ -1001,6 +1201,7 @@
             error.hidden = false;
             return;
           }
+          var submittedValues = formData();
           button.disabled = true;
           button.textContent = "กำลังส่งคำขอ...";
           google.script.run
@@ -1013,9 +1214,20 @@
                 return;
               }
               confirmDialog.close();
+              $("form-header").hidden = true;
               $("review-panel").hidden = true;
-              $("success-message").textContent =
-                "บันทึกคำขอสำหรับบัตร " + result.card + " แล้ว";
+              $("success-card-number").textContent = result.card;
+              $("summary-name").textContent =
+                submittedValues.prefix + submittedValues.name;
+              $("summary-department").textContent =
+                submittedValues.department;
+              $("summary-employee-type").textContent =
+                submittedValues.employeeType;
+              $("summary-phone").textContent = submittedValues.phone;
+              $("summary-date").textContent = formatSummaryDate(
+                submittedValues.loanDate,
+              );
+              $("summary-time").textContent = submittedValues.loanTime;
               $("success-panel").hidden = false;
               $("back-link").hidden = true;
               $("home-link").focus();
@@ -1028,7 +1240,7 @@
                 (err && err.message) || "ส่งคำขอไม่สำเร็จ กรุณาลองอีกครั้ง";
               error.hidden = false;
             })
-            .saveLoanRequest(formData(), sessionToken);
+            .saveLoanRequest(submittedValues, sessionToken);
         });
       })();
     </script>

@@ -16,10 +16,11 @@
  *
  * API
  *   GET <URL>?action=stats            → { ok, total, available, out }
- *   GET <URL>?action=cards            → สถานะบัตรรายใบจากชีต
+ *   GET <URL>?action=cards            → สถานะรายรอบวันนี้ และจำนวนบัตรว่างรวม
  *   GET <URL>?action=lookup&card=7    → { ok, card, last: { type, date, time, activities, submittedAt } | null }
  *   GET <URL>?page=login              → หน้าเข้าสู่ระบบ
  *   GET <URL>?page=request            → แบบฟอร์มขอยืมบัตร
+ *   GET <URL>?page=request&card=000007&slot=afternoon → เปิดฟอร์มพร้อมบัตร/รอบที่เลือก
  *   GET <URL>?page=return-request     → แบบฟอร์มขอคืนบัตร
  * Pages
  *   GET <URL>?page=login|index|request|return-request|loan|return
@@ -32,6 +33,7 @@ var CONFIG = {
   REQUEST_SHEET_NAME: "คำขอยืมบัตร",
   FIRST_CARD_NUMBER: 7,
   CACHE_SECONDS: 20,
+  TIME_ZONE: "Asia/Bangkok",
   DEPARTMENTS: [
     "ภาควิชา : วิศวกรรมคอมพิวเตอร์",
     "ภาควิชา : วิศวกรรมเคมี",
@@ -91,6 +93,127 @@ var INTEREST_ACTIVITIES = [
   "SAUNA",
   "SWIMING POOL",
 ];
+var EMPLOYEE_TYPES = [
+  "ข้าราชการ",
+  "พนักงานมหาวิทยาลัย",
+  "พนักงานมหาวิทยาลัย(ส่วนงาน)",
+  "พนักงานส่วนงาน",
+  "ลูกจ้างชั่วคราว",
+  "ลูกจ้างประจำ",
+  "ลูกจ้างโครงการ",
+  "ลูกจ้างเงินงบประมาณ",
+  "ลูกจ้างเงินรายได้",
+  "อื่นๆ",
+];
+
+var SLOTS = {
+  morning: { label: "รอบเช้า", start: 360, end: 540 },
+  afternoon: { label: "รอบบ่าย", start: 720, end: 1200 },
+};
+
+function slotOf_(minutes) {
+  if (minutes >= SLOTS.morning.start && minutes <= SLOTS.morning.end)
+    return "morning";
+  if (minutes >= SLOTS.afternoon.start && minutes <= SLOTS.afternoon.end)
+    return "afternoon";
+  return "";
+}
+
+function nowInfo_() {
+  var tz = CONFIG.TIME_ZONE;
+  var formatted = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd HH:mm");
+  var parts = formatted.split(" ");
+  var timeParts = parts[1].split(":");
+  return {
+    date: parts[0],
+    time: parts[1],
+    timezone: tz,
+    minutes: Number(timeParts[0]) * 60 + Number(timeParts[1]),
+  };
+}
+
+function slotState_(cardRecs, slot, dateIso, now) {
+  var cfg = SLOTS[slot];
+  if (!cfg) return "closed";
+  if (dateIso === now.date && now.minutes > cfg.end) return "closed";
+
+  var lastInSlot = -1;
+  cardRecs.forEach(function (record, index) {
+    if (
+      record.type === "loan" &&
+      record.dateIso === dateIso &&
+      slotOf_(record.minutes) === slot
+    ) {
+      lastInSlot = index;
+    }
+  });
+  if (lastInSlot !== -1) {
+    var returned = cardRecs.slice(lastInSlot + 1).some(function (record) {
+      return record.type === "return";
+    });
+    if (!returned) return "busy";
+  }
+
+  var latest = cardRecs.length ? cardRecs[cardRecs.length - 1] : null;
+  if (latest && latest.type === "loan") {
+    if (latest.dateIso < dateIso) return "busy";
+    if (latest.dateIso === dateIso && !slotOf_(latest.minutes)) return "busy";
+  }
+  return "free";
+}
+
+function isoDate_(p, tz, fallback) {
+  if (p && p.v instanceof Date)
+    return Utilities.formatDate(p.v, tz, "yyyy-MM-dd");
+  if (p && /^\d{4}-\d{2}-\d{2}$/.test(p.d)) return p.d;
+  return Utilities.formatDate(fallback, tz, "yyyy-MM-dd");
+}
+
+function minutesOf_(p, tz, fallback) {
+  if (!p || p.v instanceof Date) {
+    var date = p ? p.v : fallback;
+    return (
+      Number(Utilities.formatDate(date, tz, "H")) * 60 +
+      Number(Utilities.formatDate(date, tz, "m"))
+    );
+  }
+  var match = p.d.match(/(\d{1,2})[:.](\d{2})/);
+  if (!match) return -1;
+  var hour = parseInt(match[1], 10);
+  if (/pm|หลังเที่ยง/i.test(p.d) && hour < 12) hour += 12;
+  if (/am|ก่อนเที่ยง/i.test(p.d) && hour === 12) hour = 0;
+  return hour * 60 + parseInt(match[2], 10);
+}
+
+function getRecentRecords_() {
+  return cached_("recentRecords", function () {
+    var tz = CONFIG.TIME_ZONE;
+    var yesterday = Utilities.formatDate(
+      new Date(Date.now() - 86400000),
+      tz,
+      "yyyy-MM-dd",
+    );
+    var all = readRecords_().filter(function (record) {
+      return record.key;
+    });
+    var lastIndex = {};
+    all.forEach(function (record, index) {
+      lastIndex[record.key] = index;
+    });
+    return all
+      .filter(function (record, index) {
+        return record.dateIso >= yesterday || lastIndex[record.key] === index;
+      })
+      .map(function (record) {
+        return {
+          key: record.key,
+          type: record.type,
+          dateIso: record.dateIso,
+          minutes: record.minutes,
+        };
+      });
+  });
+}
 
 /* ---------- Web app ---------- */
 
@@ -132,6 +255,11 @@ function doGet(e) {
   var template = HtmlService.createTemplateFromFile(page);
   template.appUrl = ScriptApp.getService().getUrl() || "";
   template.token = String(p.token || "").replace(/[^a-zA-Z0-9\-]/g, "");
+  template.card = /^\d{1,6}$/.test(String(p.card || ""))
+    ? String(p.card)
+    : "";
+  template.slot =
+    p.slot === "morning" || p.slot === "afternoon" ? p.slot : "";
   return template
     .evaluate()
     .addMetaTag(
@@ -147,6 +275,12 @@ function getStats() {
 
 function getCardStatuses() {
   var latest = getLatestRecords_();
+  var recent = getRecentRecords_();
+  var now = nowInfo_();
+  var byCard = {};
+  recent.forEach(function (record) {
+    (byCard[record.key] = byCard[record.key] || []).push(record);
+  });
 
   var cards = [];
   var available = 0;
@@ -155,9 +289,14 @@ function getCardStatuses() {
     var last = latest[key] || null;
     var isAvailable = !last || last.type !== "loan";
     if (isAvailable) available++;
+    var slots = {};
+    Object.keys(SLOTS).forEach(function (slot) {
+      slots[slot] = slotState_(byCard[key] || [], slot, now.date, now);
+    });
     cards.push({
       card: cardLabel_(key),
       available: isAvailable,
+      slots: slots,
       last: last
         ? {
             date: last.date,
@@ -169,6 +308,9 @@ function getCardStatuses() {
   }
   return {
     ok: true,
+    date: now.date,
+    time: now.time,
+    timezone: now.timezone,
     total: CONFIG.TOTAL_CARDS,
     available: available,
     out: CONFIG.TOTAL_CARDS - available,
@@ -187,6 +329,10 @@ function getCardStatusesForSession(sessionToken) {
   return {
     ok: true,
     quizCompleted: true,
+    profile: profileForSession_(user),
+    date: statuses.date,
+    time: statuses.time,
+    timezone: statuses.timezone,
     total: statuses.total,
     available: statuses.available,
     out: statuses.out,
@@ -212,23 +358,14 @@ function saveLoanRequest(data, sessionToken) {
   var loanDate = String(data.loanDate || "").trim();
   var loanTime = String(data.loanTime || "").trim();
   var card = String(data.card || "").trim();
-  var activities = Array.isArray(data.activities) ? data.activities : [];
   var prefixes = ["นาย", "นางสาว", "นาง"];
-  var employeeTypes = [
-    "ข้าราชการ",
-    "พนักงานมหาวิทยาลัย",
-    "พนักงานมหาวิทยาลัย(ส่วนงาน)",
-    "ลูกจ้างชั่วคราว",
-    "ลูกจ้างประจำ",
-    "ลูกจ้างโครงการ",
-  ];
   if (prefixes.indexOf(prefix) === -1) throw new Error("กรุณาเลือกคำนำหน้า");
   if (!name || name.length > 120) throw new Error("กรุณากรอกชื่อ-สกุล");
   if (!department || department.length > 200)
     throw new Error("กรุณาระบุหน่วยงาน");
   if (CONFIG.DEPARTMENTS.indexOf(department) === -1)
     throw new Error("กรุณาเลือกหน่วยงานจากรายการ");
-  if (employeeTypes.indexOf(employeeType) === -1)
+  if (EMPLOYEE_TYPES.indexOf(employeeType) === -1)
     throw new Error("กรุณาเลือกประเภทบุคลากร");
   if (!/^[0-9+\-()\s]{9,20}$/.test(phone))
     throw new Error("กรุณากรอกเบอร์โทรศัพท์ให้ถูกต้อง");
@@ -237,20 +374,8 @@ function saveLoanRequest(data, sessionToken) {
   if (!/^\d{2}:\d{2}$/.test(loanTime))
     throw new Error("กรุณาเลือกเวลาที่ยืมบัตร");
   if (!/^\d{6}$/.test(card)) throw new Error("กรุณาเลือกเลขบัตรสมาชิก");
-  if (!activities.length || activities.length > INTEREST_ACTIVITIES.length)
-    throw new Error("กรุณาเลือกกิจกรรมอย่างน้อย 1 รายการ");
-  activities = activities.map(function (activity) {
-    var value = String(activity);
-    if (INTEREST_ACTIVITIES.indexOf(value) === -1)
-      throw new Error("พบกิจกรรมที่ไม่ถูกต้อง");
-    return value;
-  });
-  activities = activities.filter(function (activity, index) {
-    return activities.indexOf(activity) === index;
-  });
 
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var tz = ss.getSpreadsheetTimeZone();
+  var now = nowInfo_();
   var dateParts = loanDate.split("-");
   var parsedDate = new Date(
     Date.UTC(
@@ -261,13 +386,14 @@ function saveLoanRequest(data, sessionToken) {
   );
   if (
     Utilities.formatDate(parsedDate, "UTC", "yyyy-MM-dd") !== loanDate ||
-    loanDate < Utilities.formatDate(new Date(), tz, "yyyy-MM-dd")
+    loanDate !== now.date
   ) {
-    throw new Error("วันที่ยืมบัตรไม่ถูกต้อง");
+    throw new Error("วันที่ยืมบัตรต้องเป็นวันปัจจุบัน");
   }
   var timeParts = loanTime.split(":");
   var hour = Number(timeParts[0]);
   var minute = Number(timeParts[1]);
+  var loanMinutes = hour * 60 + minute;
   if (
     hour > 23 ||
     minute > 59 ||
@@ -281,6 +407,10 @@ function saveLoanRequest(data, sessionToken) {
   ) {
     throw new Error("เวลาให้ยืมได้ระหว่าง 06:00–09:00 หรือ 12:00–20:00 น.");
   }
+  if (loanMinutes < now.minutes) {
+    throw new Error("เวลายืมบัตรต้องไม่เป็นเวลาที่ผ่านมาแล้ว");
+  }
+  var requestedSlot = slotOf_(loanMinutes);
   var cardNumber = Number(card);
   if (
     cardNumber < CONFIG.FIRST_CARD_NUMBER ||
@@ -292,14 +422,22 @@ function saveLoanRequest(data, sessionToken) {
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
+    var currentNow = nowInfo_();
+    if (loanDate !== currentNow.date) {
+      throw new Error("วันที่ยืมบัตรต้องเป็นวันปัจจุบัน");
+    }
+    if (loanMinutes < currentNow.minutes) {
+      throw new Error("เวลายืมบัตรต้องไม่เป็นเวลาที่ผ่านมาแล้ว");
+    }
     var key = cardKey_(card);
-    var latest = null;
-    readRecords_().forEach(function (record) {
-      if (record.key === key) latest = record;
+    var cardRecs = readRecords_().filter(function (record) {
+      return record.key === key;
     });
-    if (latest && latest.type === "loan") {
+    if (slotState_(cardRecs, requestedSlot, loanDate, currentNow) !== "free") {
       throw new Error(
-        "บัตร " + cardLabel_(key) + " ไม่ว่าง กรุณาเลือกบัตรอื่น",
+        "บัตร " +
+          cardLabel_(key) +
+          " ไม่ว่างในรอบนี้ กรุณาเลือกบัตรหรือรอบอื่น",
       );
     }
 
@@ -314,7 +452,7 @@ function saveLoanRequest(data, sessionToken) {
       วันที่ยืม: loanDate,
       เวลาที่ขอยืม: loanTime,
       "เลขบัตรประจำตัวสมาชิก SS": card,
-      กิจกรรม: activities.join(", "),
+      กิจกรรม: "",
     });
     invalidateRecordCaches_();
     return { ok: true, card: cardLabel_(key) };
@@ -358,7 +496,7 @@ function saveReturnRequest(data, sessionToken) {
     Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])),
   );
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var tz = ss.getSpreadsheetTimeZone();
+  var tz = CONFIG.TIME_ZONE;
   if (
     Utilities.formatDate(parsedDate, "UTC", "yyyy-MM-dd") !== returnDate ||
     returnDate > Utilities.formatDate(new Date(), tz, "yyyy-MM-dd")
@@ -549,11 +687,10 @@ function pick_(vals, idxs) {
 }
 
 function readRecords_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheets = [getSheet_(), getLoanRequestsSheet_(false)].filter(function (s) {
     return s;
   });
-  var tz = ss.getSpreadsheetTimeZone();
+  var tz = CONFIG.TIME_ZONE;
   var out = [];
   sheets.forEach(function (sh) {
     out = out.concat(readRecordsFromSheet_(sh, tz));
@@ -602,6 +739,8 @@ function readRecordsFromSheet_(sh, tz) {
       key: cardP ? cardKey_(cardP.d) : "",
       date: fmtDate_(dateP, tz, ts),
       time: fmtTime_(timeP, tz, ts),
+      dateIso: isoDate_(dateP, tz, ts),
+      minutes: minutesOf_(timeP, tz, ts),
       activities: actP ? actP.d.split(/\s*,\s*/) : [],
       submittedAt: ts.toISOString(),
     });
@@ -632,18 +771,15 @@ function fmtDate_(p, tz, fallback) {
 }
 
 function fmtTime_(p, tz, fallback) {
-  if (!p) return Utilities.formatDate(fallback, tz, "hh:mm a").toUpperCase();
+  if (!p) return Utilities.formatDate(fallback, tz, "HH:mm");
   if (p.v instanceof Date)
-    return Utilities.formatDate(p.v, tz, "hh:mm a").toUpperCase();
+    return Utilities.formatDate(p.v, tz, "HH:mm");
   var m = p.d.match(/(\d{1,2})[:.](\d{2})/);
   if (!m) return p.d;
   var h = parseInt(m[1], 10);
   if (/pm|หลังเที่ยง/i.test(p.d) && h < 12) h += 12;
   if (/am|ก่อนเที่ยง/i.test(p.d) && h === 12) h = 0;
-  var h12 = h % 12 === 0 ? 12 : h % 12;
-  return (
-    (h12 < 10 ? "0" : "") + h12 + ":" + m[2] + " " + (h >= 12 ? "PM" : "AM")
-  );
+  return (h < 10 ? "0" : "") + h + ":" + m[2];
 }
 
 function cached_(key, fn) {
@@ -665,6 +801,7 @@ function invalidateRecordCaches_() {
   var cache = CacheService.getScriptCache();
   cache.remove("stats");
   cache.remove("latestRecords");
+  cache.remove("recentRecords");
 }
 
 function installTrigger() {
@@ -704,32 +841,30 @@ function checkHeaders() {
   Logger.log("stats: " + JSON.stringify(getStats_()));
 }
 
-function loginUser(fullNameInput, emailInput) {
-  var fullName = normalizeUserName_(fullNameInput);
-  var email = String(emailInput || "")
-    .trim()
-    .toLowerCase();
-  if (!fullName || !email) {
-    return { success: false, message: "กรุณากรอกชื่อ-สกุลและอีเมลให้ครบถ้วน" };
+function loginUser(emailInput) {
+  var email = String(emailInput || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+    return { success: false, message: "กรุณากรอกอีเมลให้ถูกต้อง" };
   }
 
   var matchedUser = getCachedUsers_().filter(function (user) {
-    return (
-      user.email.toLowerCase() === email &&
-      normalizeUserName_(user.fullNameTh) === fullName
-    );
+    return user.email.toLowerCase() === email;
   })[0];
   if (!matchedUser) {
     return {
       success: false,
-      message: "ไม่พบข้อมูล หรือชื่อ-สกุลและอีเมลไม่ตรงกับรายชื่อ",
+      message: "ไม่พบอีเมลนี้ในรายชื่อบุคลากร",
     };
   }
 
+  var profile = profileFromDirectory_(matchedUser);
   var token = Utilities.getUuid();
   var sessionUser = {
-    name: matchedUser.fullNameTh,
-    email: matchedUser.email.toLowerCase(),
+    name: profile.name,
+    email: email,
+    prefix: profile.prefix,
+    department: profile.department,
+    employeeType: profile.employeeType,
   };
   CacheService.getScriptCache().put(
     "SS_LOGIN_" + token,
@@ -771,11 +906,48 @@ function getUserSession_(token) {
   return JSON.parse(serialized);
 }
 
-function normalizeUserName_(value) {
-  return String(value || "")
-    .trim()
-    .replace(/\s+/g, " ")
-    .toLowerCase();
+function profileForSession_(sessionUser) {
+  var directoryUser = getCachedUsers_().filter(function (user) {
+    return user.email.toLowerCase() === sessionUser.email.toLowerCase();
+  })[0];
+  if (directoryUser) return profileFromDirectory_(directoryUser);
+  return {
+    prefix: sessionUser.prefix || "",
+    name: sessionUser.name || "",
+    department: sessionUser.department || "",
+    employeeType: sessionUser.employeeType || "",
+  };
+}
+
+function profileFromDirectory_(user) {
+  var department = String(user.department || "").trim();
+  var unit = String(user.unit || "").trim();
+  var employeeType = String(user.staffGroup || "").trim();
+  var candidates = [];
+  if (department && unit) candidates.push(department + " : " + unit);
+  if (department) candidates.push(department);
+  if (unit) candidates.push(unit);
+  var validDepartment = candidates.filter(function (candidate) {
+    return CONFIG.DEPARTMENTS.indexOf(candidate) !== -1;
+  })[0];
+  var normalizedEmployeeType = employeeType.replace(/\s+/g, "");
+  var matchedEmployeeType = EMPLOYEE_TYPES.filter(function (type) {
+    return type.replace(/\s+/g, "") === normalizedEmployeeType;
+  })[0];
+  return {
+    prefix: normalizePrefix_(user.prefixTh),
+    name: String(user.fullNameTh || "").trim(),
+    department: validDepartment || "",
+    employeeType: matchedEmployeeType || employeeType,
+  };
+}
+
+function normalizePrefix_(value) {
+  var prefix = String(value || "").trim();
+  if (/^(น\.ส\.?|ms\.?|miss)$/i.test(prefix)) return "นางสาว";
+  if (/^(นาย|mr\.?)$/i.test(prefix)) return "นาย";
+  if (/^(นาง|mrs\.?)$/i.test(prefix)) return "นาง";
+  return ["นาย", "นางสาว", "นาง"].indexOf(prefix) !== -1 ? prefix : "";
 }
 
 function saveInterestQuiz(token, selections) {

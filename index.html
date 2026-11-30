@@ -35,19 +35,21 @@
       .wrap {
         max-width: 420px;
         margin: 0 auto;
-        padding: 36px 24px 32px;
+        padding: 24px 24px 32px;
       }
       header {
         display: flex;
         justify-content: space-between;
-        align-items: flex-start;
-        gap: 12px;
+        align-items: center;
+        gap: 18px;
       }
       header img {
         width: 92px;
-        height: auto;
+        height: 38px;
+        object-fit: contain;
       }
       header p {
+        flex: 1;
         margin: 0;
         text-align: right;
         font-size: 10px;
@@ -57,7 +59,7 @@
         font-size: 26px;
         line-height: 38px;
         font-weight: 600;
-        margin: 25px 0 0;
+        margin: 24px 0 0;
       }
       .sub {
         margin: 2px 0 0;
@@ -67,21 +69,48 @@
         color: #65738a;
       }
       .card {
-        margin-top: 21px;
+        margin-top: 24px;
+        padding: 0 0 12px;
+        overflow: hidden;
+        background: #fff;
+        color: #1b2d51;
+        border-radius: 24px;
+      }
+      .status-card-header {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        padding: 20px 16px;
         background: #1b2d51;
         color: #fff;
-        border-radius: 24px;
-        padding: 22px 20px 20px;
-        box-shadow: 0 8px 20px rgba(27, 45, 81, 0.12);
+        border-radius: 24px 24px 0 0;
+      }
+      .status-heading {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
       }
       .row {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 0 4px;
       }
       .row span:first-child {
-        font-size: 16px;
+        font-size: 20px;
+        line-height: 30px;
+        font-weight: 600;
+      }
+      .status-card .status-title {
+        margin: 0;
+        color: #fff;
+        font-size: 20px;
+        line-height: 30px;
+      }
+      .status-subtitle {
+        margin: 0;
+        color: #fff;
+        font-size: 13px;
+        line-height: 20px;
         font-weight: 500;
       }
       .badge.out {
@@ -93,16 +122,18 @@
         color: #65738a;
       }
       .badge {
+        flex: 0 0 auto;
         background: #ddf5e5;
         color: #21633e;
         font-size: 10px;
         font-weight: 500;
         border-radius: 12px;
-        padding: 3px 14px;
+        padding: 4px 12px;
+        line-height: 17px;
       }
       .info-card {
-        margin-top: 16px;
-        padding: 18px 20px;
+        margin-top: 24px;
+        padding: 16px;
         background: #fff;
         border-radius: 20px;
       }
@@ -115,19 +146,25 @@
         font-weight: 600;
       }
       .status-title {
-        margin-bottom: 7px;
-        font-size: 18px;
-        line-height: 27px;
+        margin-bottom: 0;
+      }
+      .status-list {
+        padding: 0 16px;
       }
       .status-item {
-        min-height: 68px;
         display: flex;
         flex-direction: column;
         justify-content: center;
+        gap: 16px;
+        padding: 8px 0 16px;
         border-bottom: 1px solid #e8edf4;
+      }
+      .status-item + .status-item {
+        padding-top: 16px;
       }
       .status-item:last-child {
         border-bottom: 0;
+        padding-bottom: 8px;
       }
       .status-main,
       .hours-row {
@@ -159,14 +196,54 @@
         background: #ddf5e5;
         color: #21633e;
       }
-      .status-detail {
-        margin: 1px 0 0;
+      .status-rounds {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .status-round {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 0;
+        min-width: 0;
+        min-height: 44px;
+        padding: 4px 7px;
+        border: 1px solid transparent;
+        border-radius: 11px;
+        text-decoration: none;
+      }
+      .status-round.free {
+        background: #fff;
+        color: #21633e;
+        border-color: #73a686;
+        box-shadow: 0 1px 2px rgba(33, 99, 62, 0.08);
+      }
+      .status-round.busy {
+        background: #fff0f0;
+        color: #981313;
+        border-color: #e9bfc2;
+      }
+      .status-round.closed {
+        background: #eef1f6;
         color: #65738a;
+      }
+      .status-round-label {
+        font-size: 10px;
+        line-height: 15px;
+        font-weight: 400;
+      }
+      .status-round-time {
         font-size: 12px;
         line-height: 18px;
+        font-weight: 600;
       }
-      .status-detail.free {
-        color: #21633e;
+      a.status-round.free {
+        cursor: pointer;
+      }
+      a.status-round.free:hover {
+        background: #f4fbf6;
       }
       .status-message {
         margin: 8px 0;
@@ -245,34 +322,26 @@
       }
       .count {
         display: flex;
+        width: 100%;
+        align-items: center;
+        gap: 12px;
+      }
+      .count > div {
+        display: flex;
+        flex: 0 0 auto;
         align-items: flex-end;
-        justify-content: space-between;
-        padding: 12px 4px 0;
       }
       .num {
         font-family: Inter, sans-serif;
         font-weight: 600;
-        font-size: 60px;
-        line-height: 70px;
+        font-size: 34px;
+        line-height: 44px;
       }
       .tot {
         font-family: Inter, sans-serif;
-        font-size: 22px;
+        font-size: 15px;
         color: #c2cee3;
-        margin-left: 6px;
-      }
-      .bar {
-        height: 6px;
-        background: #405477;
-        border-radius: 3px;
-        margin: 16px 4px 28px;
-        overflow: hidden;
-      }
-      .bar i {
-        display: block;
-        height: 100%;
-        background: #8bdc9c;
-        border-radius: 3px;
+        margin-left: 4px;
       }
       .btn {
         display: block;
@@ -281,11 +350,15 @@
         text-align: center;
         text-decoration: none;
         font-weight: 600;
-        font-size: 17px;
-        line-height: 26px;
-        padding: 15px 0;
+        font-size: 14px;
+        line-height: 22px;
+        padding: 11px 8px;
         border-radius: 14px;
         transition: transform 0.1s;
+      }
+      .loan-btn {
+        flex: 1 1 0;
+        min-width: 0;
       }
       .btn:active {
         transform: scale(0.98);
@@ -385,31 +458,89 @@
       .quiz-options {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-        margin: 16px 0;
+        gap: 10px;
+        margin: 18px 0 20px;
         min-width: 0;
         padding: 0;
         border: 0;
       }
       .quiz-options legend {
-        margin-bottom: 8px;
-        color: #65738a;
-        font-size: 12px;
+        grid-column: 1 / -1;
+        margin-bottom: 12px;
+        padding: 0;
+        color: #1b2d51;
+        font-size: 13px;
+        line-height: 20px;
+        font-weight: 500;
       }
       .quiz-option {
+        position: relative;
+        display: block;
+        cursor: pointer;
+      }
+      .quiz-option input {
+        position: absolute;
+        opacity: 0;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        cursor: pointer;
+      }
+      .quiz-option span {
         display: flex;
         align-items: center;
-        gap: 8px;
-        min-height: 42px;
-        padding: 8px;
-        border: 1px solid #e0e6ef;
-        border-radius: 10px;
+        justify-content: center;
+        min-height: 52px;
+        padding: 10px 8px;
+        border: 1px solid #d5dde8;
+        border-radius: 14px;
         background: #fbfcfe;
+        color: #1b2d51;
         font-size: 12px;
+        line-height: 18px;
+        font-weight: 500;
+        text-align: center;
+        transition:
+          background 0.15s,
+          color 0.15s,
+          border-color 0.15s,
+          transform 0.1s;
+      }
+      .quiz-option input:checked + span {
+        border-color: #1b2d51;
+        background: #1b2d51;
+        color: #fff;
+        font-weight: 600;
+      }
+      .quiz-option input:active + span {
+        transform: scale(0.97);
+      }
+      .quiz-option input:focus-visible + span {
+        outline: 2px solid #456aa2;
+        outline-offset: 2px;
+      }
+      .auth-panel .btn {
+        width: 100%;
+        border: 0;
+        background: #1b2d51;
+        color: #fff;
+        font: inherit;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
       }
       @media (max-width: 360px) {
         .quiz-options {
           grid-template-columns: 1fr;
+        }
+        .count {
+          gap: 8px;
+        }
+        .badge {
+          padding-right: 8px;
+          padding-left: 8px;
+          font-size: 9px;
         }
       }
     </style>
@@ -422,101 +553,101 @@
         aria-labelledby="quiz-title"
         hidden
       >
-        <h1 id="quiz-title">สนใจกิจกรรมอะไรบ้าง?</h1>
+        <h1 id="quiz-title">กิจกรรมที่สนใจวันนี้</h1>
         <p>เลือกกิจกรรมที่สนใจได้มากกว่า 1 รายการ คำตอบใช้เก็บสถิติของศูนย์</p>
         <form id="quiz-form">
           <fieldset class="quiz-options">
-            <legend>กิจกรรมที่สนใจ (เลือกได้หลายรายการ)</legend>
+            <legend>กิจกรรมที่สนใจวันนี้ (เลือกได้หลายรายการ)</legend>
             <label class="quiz-option"
               ><input
                 type="checkbox"
                 name="interests"
                 value="AERO-BOX"
-              />AERO-BOX</label
+              /><span>AERO-BOX</span></label
             >
             <label class="quiz-option"
               ><input
                 type="checkbox"
                 name="interests"
                 value="BODY CHALLENGE"
-              />BODY CHALLENGE</label
+              /><span>BODY CHALLENGE</span></label
             >
             <label class="quiz-option"
               ><input
                 type="checkbox"
                 name="interests"
                 value="STEP"
-              />STEP</label
+              /><span>STEP</span></label
             >
             <label class="quiz-option"
               ><input
                 type="checkbox"
                 name="interests"
                 value="TABATA(FREE)"
-              />TABATA(FREE)</label
+              /><span>TABATA(FREE)</span></label
             >
             <label class="quiz-option"
               ><input
                 type="checkbox"
                 name="interests"
                 value="ZUMBA"
-              />ZUMBA</label
+              /><span>ZUMBA</span></label
             >
             <label class="quiz-option"
               ><input
                 type="checkbox"
                 name="interests"
                 value="AEROBIC"
-              />AEROBIC</label
+              /><span>AEROBIC</span></label
             >
             <label class="quiz-option"
               ><input
                 type="checkbox"
                 name="interests"
                 value="YOGA"
-              />YOGA</label
+              /><span>YOGA</span></label
             >
             <label class="quiz-option"
               ><input
                 type="checkbox"
                 name="interests"
                 value="CIRCUIT"
-              />CIRCUIT</label
+              /><span>CIRCUIT</span></label
             >
             <label class="quiz-option"
               ><input
                 type="checkbox"
                 name="interests"
                 value="STEP &amp; TONE"
-              />STEP &amp; TONE</label
+              /><span>STEP &amp; TONE</span></label
             >
             <label class="quiz-option"
               ><input
                 type="checkbox"
                 name="interests"
                 value="FITBALL"
-              />FITBALL</label
+              /><span>FITBALL</span></label
             >
             <label class="quiz-option"
               ><input
                 type="checkbox"
                 name="interests"
                 value="FITNESS"
-              />FITNESS</label
+              /><span>FITNESS</span></label
             >
             <label class="quiz-option"
               ><input
                 type="checkbox"
                 name="interests"
                 value="SAUNA"
-              />SAUNA</label
+              /><span>SAUNA</span></label
             >
             <label class="quiz-option"
               ><input
                 type="checkbox"
                 name="interests"
                 value="SWIMING POOL"
-              />SWIMING POOL</label
+              /><span>SWIMING POOL</span></label
             >
           </fieldset>
           <button class="btn" id="quiz-button" type="submit">
@@ -544,38 +675,39 @@
         <h1>ยืมบัตรเข้าใช้บริการ</h1>
         <p class="sub">SS SPORT CENTER</p>
 
-        <section class="card">
-          <div class="row">
-            <span>จำนวนบัตรคงเหลือ</span><span class="badge" id="badge">…</span>
-          </div>
-          <div class="count">
-            <div>
-              <span class="num" id="avail">–</span
-              ><span class="tot">/<span id="total">–</span></span>
+        <section class="card status-card" aria-labelledby="status-title">
+          <div class="status-card-header">
+            <div class="status-heading">
+              <div class="row">
+                <h2 class="status-title" id="status-title">สถานะบัตร</h2>
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="#CFCFCF"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 4h18a1 1 0 011 1v3H2V5a1 1 0 011-1zm-1 6h20v9a1 1 0 01-1-1H3a1 1 0 01-1-1zm3 5v2h4v-2z"
+                  />
+                </svg>
+              </div>
+              <p class="status-subtitle">
+                จำนวนบัตรว่าง · <span id="status-date">–</span>
+              </p>
             </div>
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="#CFCFCF"
-              aria-hidden="true"
-            >
-              <path
-                d="M3 4h18a1 1 0 011 1v3H2V5a1 1 0 011-1zm-1 6h20v9a1 1 0 01-1 1H3a1 1 0 01-1-1zm3 5v2h4v-2z"
-              />
-            </svg>
+            <div class="count">
+              <div>
+                <span class="num" id="avail">–</span
+                ><span class="tot">/<span id="total">–</span></span>
+              </div>
+              <span class="badge" id="badge">กำลังโหลด</span>
+              <a class="btn loan-btn" id="loan" href="request-form.html"
+                >ยืม / คืนบัตร</a
+              >
+            </div>
           </div>
-          <div class="bar"><i id="fill"></i></div>
-          <a class="btn" id="loan" href="request-form.html"
-            >ยืมบัตร / คืนบัตร</a
-          >
-        </section>
-
-        <section class="info-card" aria-labelledby="status-title">
-          <h2 class="status-title" id="status-title">
-            สถานะบัตรทั้งหมด <span id="cards-total">–</span> ใบ
-          </h2>
-          <div id="card-status-list" aria-live="polite">
+          <div class="status-list" id="card-status-list" aria-live="polite">
             <p class="status-message">กำลังโหลดสถานะบัตร...</p>
           </div>
         </section>
@@ -697,7 +829,7 @@
         return token;
       }
 
-      function tokenUrl(page, token) {
+      function tokenUrl(page, token, card, slot) {
         var pages = {
           index: "index.html",
           login: "login.html",
@@ -707,11 +839,12 @@
         var url = APP_URL
           ? APP_URL + "?page=" + encodeURIComponent(page)
           : pages[page];
-        return token
-          ? url +
-            (url.indexOf("?") === -1 ? "?" : "&") +
-            "token=" +
-            encodeURIComponent(token)
+        var params = [];
+        if (token) params.push("token=" + encodeURIComponent(token));
+        if (card) params.push("card=" + encodeURIComponent(card));
+        if (slot) params.push("slot=" + encodeURIComponent(slot));
+        return params.length
+          ? url + (url.indexOf("?") === -1 ? "?" : "&") + params.join("&")
           : url;
       }
 
@@ -723,14 +856,12 @@
         $(k).href = CONFIG.LINKS[k];
       }
 
-      function render(avail, total) {
+      function render(avail, total, afternoonAvailable) {
         $("avail").textContent = avail;
         $("total").textContent = total;
-        $("fill").style.width =
-          (total ? Math.min(100, (avail / total) * 100) : 0) + "%";
         var b = $("badge");
-        b.textContent = avail > 0 ? "พร้อมให้ยืม" : "บัตรหมด";
-        b.className = "badge" + (avail > 0 ? "" : " out");
+        b.textContent = "ว่างรอบบ่าย " + afternoonAvailable + " ใบ";
+        b.className = "badge" + (afternoonAvailable > 0 ? "" : " out");
       }
 
       function renderCards(data) {
@@ -742,8 +873,11 @@
         ) {
           throw new Error("Invalid card status response");
         }
-        $("cards-total").textContent = data.total;
-        render(data.available, data.total);
+        $("status-date").textContent = data.date;
+        var afternoonAvailable = data.cards.filter(function (card) {
+          return card.slots && card.slots.afternoon === "free";
+        }).length;
+        render(data.available, data.total, afternoonAvailable);
         var list = $("card-status-list");
         list.replaceChildren();
         data.cards.forEach(function (card) {
@@ -751,24 +885,66 @@
           var main = document.createElement("div");
           var id = document.createElement("span");
           var badge = document.createElement("span");
-          var detail = document.createElement("p");
+          var rounds = document.createElement("div");
           item.className = "status-item";
           main.className = "status-main";
+          rounds.className = "status-rounds";
           id.className = "status-id";
           id.textContent = card.card;
           badge.className =
             "status-badge " + (card.available ? "free" : "busy");
           badge.textContent = card.available ? "ว่าง" : "ไม่ว่าง";
-          detail.className = "status-detail" + (card.available ? " free" : "");
-          detail.textContent = card.available
-            ? "พร้อมให้ยืม"
-            : card.last
-              ? "ยืมเมื่อ " + card.last.date + " · " + card.last.time
-              : "กำลังยืม";
+          var slotLabels = {
+            morning: "รอบเช้า",
+            afternoon: "รอบบ่าย",
+          };
+          var slotTimes = {
+            morning: "06.00–09.00",
+            afternoon: "12.00–20.00",
+          };
+          var statusLabels = {
+            free: "ว่าง",
+            busy: "ไม่ว่าง",
+            closed: "หมดเวลา",
+          };
+          Object.keys(slotLabels).forEach(function (slot) {
+            var status = card.slots && card.slots[slot];
+            if (!statusLabels[status]) {
+              throw new Error("Invalid card slot status");
+            }
+            var round = document.createElement(
+              status === "free" ? "a" : "div",
+            );
+            var label = document.createElement("span");
+            var time = document.createElement("span");
+            round.className = "status-round " + status;
+            if (status === "free") {
+              round.href = tokenUrl("request", sessionToken, card.card, slot);
+              round.setAttribute(
+                "aria-label",
+                "เลือกบัตร " +
+                  card.card +
+                  " " +
+                  slotLabels[slot] +
+                  " เวลา " +
+                  slotTimes[slot],
+              );
+              if (APP_URL) round.target = "_top";
+            }
+            label.className = "status-round-label";
+            label.textContent =
+              slotLabels[slot] +
+              (status === "free" ? "" : " · " + statusLabels[status]);
+            time.className = "status-round-time";
+            time.textContent = slotTimes[slot];
+            round.appendChild(label);
+            round.appendChild(time);
+            rounds.appendChild(round);
+          });
           main.appendChild(id);
           main.appendChild(badge);
           item.appendChild(main);
-          item.appendChild(detail);
+          item.appendChild(rounds);
           list.appendChild(item);
         });
       }
@@ -776,10 +952,8 @@
       function showLoadError() {
         $("avail").textContent = "–";
         $("total").textContent = "–";
-        $("fill").style.width = "0";
         $("badge").textContent = "โหลดข้อมูลไม่ได้";
         $("badge").className = "badge off";
-        $("cards-total").textContent = "–";
         var message = document.createElement("p");
         message.className = "status-message error";
         message.textContent = "โหลดสถานะบัตรไม่ได้ กรุณาลองใหม่อีกครั้ง";

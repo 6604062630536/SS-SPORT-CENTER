@@ -170,23 +170,11 @@
       <section class="heading" aria-labelledby="login-title">
         <h1 id="login-title">เข้าสู่ระบบ</h1>
         <p class="intro">
-          กรอกชื่อ–สกุลและอีเมล<br />เพื่อใช้งานระบบยืม–คืนบัตร
+          กรอกอีเมลเพื่อใช้งานระบบยืม–คืนบัตร
         </p>
       </section>
 
       <form class="login-card" id="login-form">
-        <div class="field">
-          <label for="login-name">ชื่อ-สกุล</label>
-          <input
-            id="login-name"
-            name="fullName"
-            type="text"
-            autocomplete="name"
-            maxlength="120"
-            placeholder="กรอกชื่อและนามสกุล"
-            required
-          />
-        </div>
         <div class="field">
           <label for="login-email">อีเมล (Email)</label>
           <input
@@ -204,7 +192,7 @@
         </button>
       </form>
       <p class="message" id="login-message" role="status" aria-live="polite">
-        กรุณากรอกชื่อ–สกุลและอีเมลให้ครบถ้วน
+        กรุณากรอกอีเมลให้ครบถ้วน
       </p>
     </main>
     <script>
@@ -319,7 +307,7 @@
                 true,
               );
             })
-            .loginUser($("login-name").value, $("login-email").value);
+            .loginUser($("login-email").value);
         });
       })();
     </script>
