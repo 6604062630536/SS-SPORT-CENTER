@@ -12,12 +12,14 @@
  *    หน้าเว็บและ API ใช้ URL deployment เดียวกัน
  *    ระบบจะสร้างชีต "คำขอยืมบัตร" เมื่อมีการส่งคำขอครั้งแรก
  *    และสร้างชีต "สถิติความสนใจกิจกรรม" เมื่อมีการบันทึก Quiz ครั้งแรก
+ *    และสร้างชีต "ข้อเสนอแนะ" เมื่อมีการส่งข้อเสนอแนะครั้งแรก
  * หมายเหตุ: ทุกครั้งที่แก้โค้ดต้อง Deploy > Manage deployments > Edit > New version
  *
  * API
  *   GET <URL>?action=stats            → { ok, total, available, out }
  *   GET <URL>?action=cards            → สถานะรายรอบวันนี้ และจำนวนบัตรว่างรวม
  *   GET <URL>?action=lookup&card=7    → { ok, card, last: { type, date, time, activities, submittedAt } | null }
+ *   google.script.run.getBookingHistoryForSession(token) → ประวัติยืม/คืนของผู้ใช้ใน session
  *   GET <URL>?page=login              → หน้าเข้าสู่ระบบ
  *   GET <URL>?page=request            → แบบฟอร์มขอยืมบัตร
  *   GET <URL>?page=request&card=000007&slot=afternoon → เปิดฟอร์มพร้อมบัตร/รอบที่เลือก
@@ -67,6 +69,7 @@ var CONFIG = {
     timestamp: ["Timestamp", "ประทับเวลา"],
     purpose: ["มีความประสงค์"],
     card: ["เลขบัตรประจำตัวสมาชิก SS"],
+    email: ["อีเมลผู้ใช้", "อีเมล", "Email Address", "Email"],
     loanDate: ["วันที่ยืม"],
     loanTime: ["เวลาที่ขอยืม", "เวลาที่ยืม"],
     returnDate: ["วันที่คืน"],
@@ -77,6 +80,7 @@ var CONFIG = {
 
 var USER_SHEET_NAME = "รายชื่อ สำหรับ SS SPORT CENTER";
 var INTEREST_SHEET_NAME = "สถิติความสนใจกิจกรรม";
+var FEEDBACK_SHEET_NAME = "ข้อเสนอแนะ";
 var SESSION_TTL_SECONDS = 21600;
 var INTEREST_ACTIVITIES = [
   "AERO-BOX",
@@ -117,6 +121,49 @@ function slotOf_(minutes) {
   if (minutes >= SLOTS.afternoon.start && minutes <= SLOTS.afternoon.end)
     return "afternoon";
   return "";
+}
+
+function submitFeedback(feedback) {
+  var message = String(feedback || "").trim();
+  if (!message) throw new Error("กรุณากรอกข้อเสนอแนะ");
+  if (message.length > 2000) {
+    throw new Error("ข้อเสนอแนะต้องมีความยาวไม่เกิน 2,000 ตัวอักษร");
+  }
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sheet = getFeedbackSheet_();
+    sheet.appendRow([new Date(), sheetValue_(message)]);
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function getFeedbackSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(FEEDBACK_SHEET_NAME);
+  if (!sheet) sheet = ss.insertSheet(FEEDBACK_SHEET_NAME);
+
+  var headers = ["ประทับเวลา", "ข้อเสนอแนะ"];
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(headers);
+  } else {
+    var currentHeaders = sheet
+      .getRange(1, 1, 1, headers.length)
+      .getDisplayValues()[0];
+    if (
+      !headers.every(function (header, index) {
+        return currentHeaders[index] === header;
+      })
+    ) {
+      throw new Error(
+        'หัวคอลัมน์ในชีต "' + FEEDBACK_SHEET_NAME + '" ไม่ถูกต้อง',
+      );
+    }
+  }
+  return sheet;
 }
 
 function nowInfo_() {
@@ -340,12 +387,74 @@ function getCardStatusesForSession(sessionToken) {
   };
 }
 
+function getReturnableCardsForSession(sessionToken) {
+  var user = getUserSession_(sessionToken);
+  if (!user) return { ok: false, quizCompleted: false };
+  if (!hasInterestAnswer_(user.email)) {
+    return { ok: true, quizCompleted: false };
+  }
+  return {
+    ok: true,
+    quizCompleted: true,
+    profile: profileForSession_(user),
+    returnableCards: getReturnableCards_(user.email),
+  };
+}
+
+function getBookingHistoryForSession(sessionToken) {
+  var user = getUserSession_(sessionToken);
+  if (!user) return { ok: false, quizCompleted: false, records: [] };
+  if (!hasInterestAnswer_(user.email)) {
+    return { ok: true, quizCompleted: false, records: [] };
+  }
+
+  var email = user.email.toLowerCase();
+  var records = readRecords_()
+    .filter(function (record) {
+      return record.email && record.email.toLowerCase() === email;
+    })
+    .map(function (record) {
+      return {
+        type: record.type,
+        card: record.key ? cardLabel_(record.key) : "",
+        date: record.date,
+        time: record.time,
+        submittedAt: record.submittedAt,
+      };
+    })
+    .reverse();
+
+  return { ok: true, quizCompleted: true, records: records };
+}
+
+function getReturnableCards_(email) {
+  var latest = {};
+  readRecords_().forEach(function (record) {
+    if (record.key) latest[record.key] = record;
+  });
+  var normalizedEmail = String(email || "").toLowerCase();
+  var cards = [];
+  for (var i = 0; i < CONFIG.TOTAL_CARDS; i++) {
+    var key = String(CONFIG.FIRST_CARD_NUMBER + i);
+    var record = latest[key];
+    if (
+      record &&
+      record.type === "loan" &&
+      record.email &&
+      record.email.toLowerCase() === normalizedEmail
+    ) {
+      cards.push(cardLabel_(key));
+    }
+  }
+  return cards;
+}
+
 function lookupCard(card) {
   return lookup_(card);
 }
 
 function saveLoanRequest(data, sessionToken) {
-  requireUserSession_(sessionToken, true);
+  var user = requireUserSession_(sessionToken, true);
   if (!data || typeof data !== "object") {
     throw new Error("ไม่พบข้อมูลคำขอ");
   }
@@ -453,6 +562,7 @@ function saveLoanRequest(data, sessionToken) {
       เวลาที่ขอยืม: loanTime,
       "เลขบัตรประจำตัวสมาชิก SS": card,
       กิจกรรม: "",
+      "อีเมลผู้ใช้": user.email,
     });
     invalidateRecordCaches_();
     return { ok: true, card: cardLabel_(key) };
@@ -462,7 +572,7 @@ function saveLoanRequest(data, sessionToken) {
 }
 
 function saveReturnRequest(data, sessionToken) {
-  requireUserSession_(sessionToken, true);
+  var user = requireUserSession_(sessionToken, true);
   if (!data || typeof data !== "object") {
     throw new Error("ไม่พบข้อมูลคำขอ");
   }
@@ -521,6 +631,12 @@ function saveReturnRequest(data, sessionToken) {
         "ไม่พบรายการยืมที่ยังไม่ได้คืนของบัตร " + cardLabel_(key),
       );
     }
+    if (
+      !latest.email ||
+      latest.email.toLowerCase() !== user.email.toLowerCase()
+    ) {
+      throw new Error("บัตรนี้ไม่ได้ถูกยืมจากบัญชีของคุณ");
+    }
 
     appendRequest_({
       ประทับเวลา: new Date(),
@@ -531,6 +647,7 @@ function saveReturnRequest(data, sessionToken) {
       วันที่คืน: returnDate,
       เวลาที่คืน: returnTime,
       "เลขบัตรประจำตัวสมาชิก SS": card,
+      "อีเมลผู้ใช้": user.email,
     });
     invalidateRecordCaches_();
     return { ok: true, card: cardLabel_(key) };
@@ -577,6 +694,7 @@ function getLoanRequestsSheet_(create) {
     "กิจกรรม",
     "วันที่คืน",
     "เวลาที่คืน",
+    "อีเมลผู้ใช้",
   ];
   if (!sheet && create) {
     sheet = ss.insertSheet(CONFIG.REQUEST_SHEET_NAME);
@@ -729,6 +847,7 @@ function readRecordsFromSheet_(sh, tz) {
     var tsP = pick_(v, map.timestamp);
     var ts = tsP && tsP.v instanceof Date ? tsP.v : new Date();
     var cardP = pick_(v, map.card);
+    var emailP = pick_(v, map.email);
     var dateP = type === "loan" ? loanDate : pick_(v, map.returnDate);
     var timeP = pick_(v, type === "loan" ? map.loanTime : map.returnTime);
     var actP = pick_(v, map.activities);
@@ -737,6 +856,7 @@ function readRecordsFromSheet_(sh, tz) {
       row: r + 1,
       type: type,
       key: cardP ? cardKey_(cardP.d) : "",
+      email: emailP ? emailP.d.toLowerCase() : "",
       date: fmtDate_(dateP, tz, ts),
       time: fmtTime_(timeP, tz, ts),
       dateIso: isoDate_(dateP, tz, ts),

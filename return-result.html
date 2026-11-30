@@ -145,6 +145,17 @@
         font-size: 20px;
         font-weight: 600;
       }
+      .detail-row + .detail-row {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid #e3e8f0;
+      }
+      .detail-row .k {
+        margin: 0;
+      }
+      .detail-row .v {
+        margin-top: 4px;
+      }
       hr {
         border: 0;
         border-top: 1px solid #e3e8f0;
@@ -247,11 +258,16 @@
 
         <div class="panel">
           <h2>รายละเอียดการคืนบัตร</h2>
-          <div class="k"><span>วันที่คืนบัตร</span><span>mm/dd/yy</span></div>
-          <p class="v" id="date"></p>
-          <hr />
-          <div class="k"><span>เวลาที่คืนบัตร</span><span>24 ชั่วโมง (HH:mm)</span></div>
-          <p class="v" id="time"></p>
+          <div class="detail-row">
+            <p class="k">วันที่คืนบัตร</p>
+            <p class="v" id="date"></p>
+            <p class="k" style="font-size: 11px">mm/dd/yy</p>
+          </div>
+          <div class="detail-row">
+            <p class="k">เวลาที่คืนบัตร</p>
+            <p class="v" id="time"></p>
+            <p class="k" style="font-size: 11px">รูปแบบ 24 ชั่วโมง (HH:mm)</p>
+          </div>
         </div>
       </section>
 

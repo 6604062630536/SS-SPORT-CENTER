@@ -177,6 +177,17 @@
         min-width: 0;
         margin-top: 0;
       }
+      @media (max-width: 480px) {
+        .date-time-row {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .date-time-row input[type="date"],
+        .date-time-row input[type="time"] {
+          min-width: 0;
+          max-width: 100%;
+          font-size: 16px;
+        }
+      }
       .button {
         display: block;
         width: 100%;
@@ -703,24 +714,26 @@
         function loadBorrowedCards(result) {
           var select = $("card");
           var helper = $("card-helper");
-          if (!result || !result.ok || !Array.isArray(result.cards)) {
+          if (
+            !result ||
+            !result.ok ||
+            !Array.isArray(result.returnableCards)
+          ) {
             helper.textContent = "โหลดสถานะบัตรไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
             return;
           }
-          var borrowedCards = result.cards.filter(function (card) {
-            return card && !card.available;
-          });
           select.replaceChildren(new Option("เลือกเลขบัตรสมาชิก", ""));
-          borrowedCards.forEach(function (card) {
-            select.appendChild(new Option(card.card, card.card));
+          result.returnableCards.forEach(function (card) {
+            select.appendChild(new Option(card, card));
           });
-          if (!borrowedCards.length) {
-            select.options[0].textContent = "ไม่มีบัตรที่กำลังถูกยืม";
+          if (!result.returnableCards.length) {
+            select.options[0].textContent = "ไม่มีบัตรที่ยืมจากบัญชีนี้";
             helper.textContent =
-              "ขณะนี้ไม่มีบัตรที่กำลังถูกยืม จึงยังไม่มีบัตรให้คืน";
+              "ไม่พบบัตรที่ยืมจากบัญชีนี้ หากเป็นรายการก่อนเปิดใช้การผูกอีเมล กรุณาติดต่อเจ้าหน้าที่";
             return;
           }
-          helper.textContent = "เลือกได้เฉพาะบัตรที่กำลังถูกยืม";
+          helper.textContent =
+            "เลือกได้เฉพาะบัตรที่ยืมจากบัญชีนี้และยังไม่ได้คืน";
         }
 
         function applyUserProfile(profile) {
@@ -754,6 +767,15 @@
               "ไม่สามารถตรวจสอบการเข้าสู่ระบบได้ กรุณาเปิดผ่านเว็บไซต์ SS SPORT CENTER";
             return;
           }
+          if (
+            typeof google.script.run.getReturnableCardsForSession !==
+            "function"
+          ) {
+            form.hidden = false;
+            $("card-helper").textContent =
+              "ระบบยังไม่ได้อัปเดตเวอร์ชันล่าสุด กรุณาแจ้งผู้ดูแลระบบ";
+            return;
+          }
           google.script.run
             .withSuccessHandler(function (result) {
               if (!result || !result.ok) {
@@ -774,7 +796,7 @@
                 "ตรวจสอบการเข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่";
               form.hidden = false;
             })
-            .getCardStatusesForSession(sessionToken);
+            .getReturnableCardsForSession(sessionToken);
         }
         verifySession();
 

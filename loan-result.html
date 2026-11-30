@@ -145,6 +145,17 @@
         font-size: 20px;
         font-weight: 600;
       }
+      .detail-row + .detail-row {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid #e3e8f0;
+      }
+      .detail-row .k {
+        margin: 0;
+      }
+      .detail-row .v {
+        margin-top: 4px;
+      }
       hr {
         border: 0;
         border-top: 1px solid #e3e8f0;
@@ -250,17 +261,15 @@
           <p class="k">มีความประสงค์</p>
           <p class="v">ขอยืมบัตร</p>
           <hr />
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
-            <div>
-              <p class="k">วันที่ยืมบัตร</p>
-              <p class="v" id="date"></p>
-              <p class="k" style="font-size: 11px">mm/dd/yy</p>
-            </div>
-            <div>
-              <p class="k">เวลาที่ขอยืม</p>
-              <p class="v" id="time"></p>
-              <p class="k" style="font-size: 11px">รูปแบบ 24 ชั่วโมง (HH:mm)</p>
-            </div>
+          <div class="detail-row">
+            <p class="k">วันที่ยืมบัตร</p>
+            <p class="v" id="date"></p>
+            <p class="k" style="font-size: 11px">mm/dd/yy</p>
+          </div>
+          <div class="detail-row">
+            <p class="k">เวลาที่ขอยืม</p>
+            <p class="v" id="time"></p>
+            <p class="k" style="font-size: 11px">รูปแบบ 24 ชั่วโมง (HH:mm)</p>
           </div>
         </div>
         <div class="panel" id="actsPanel">

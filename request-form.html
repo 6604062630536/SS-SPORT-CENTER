@@ -261,6 +261,17 @@
         min-width: 0;
         margin-top: 0;
       }
+      @media (max-width: 480px) {
+        .date-time-row {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .date-time-row input[type="date"],
+        .date-time-row input[type="time"] {
+          min-width: 0;
+          max-width: 100%;
+          font-size: 16px;
+        }
+      }
       .button {
         display: block;
         width: 100%;
@@ -820,12 +831,20 @@
             <span aria-hidden="true"></span>ส่งคำขอเรียบร้อยแล้ว
           </p>
           <h1 id="success-title">สรุปคำขอยืมบัตร</h1>
-          <p class="success-intro">ตรวจสอบรายละเอียดคำขอของคุณด้านล่าง</p>
+          <p class="success-intro">
+            มื่อใช้บริการเสร็จสิ้นให้นำบัตรไปคืนที่เคาน์เตอร์ รปภ. อาคาร 1 ชั้น
+            1
+          </p>
         </div>
         <section class="success-ticket" aria-label="บัตรสมาชิก">
           <div class="success-ticket-heading">
             <span class="success-ticket-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
                 <path
                   d="M3 4h18a1 1 0 011 1v3H2V5a1 1 0 011-1zm-1 6h20v9a1 1 0 01-1-1H3a1 1 0 01-1-1zm3 5v2h4v-2z"
                 />
@@ -1137,19 +1156,7 @@
         $("department").addEventListener("input", function () {
           this.setCustomValidity("");
         });
-        $("review-button").addEventListener("click", function () {
-          $("loan-time").setCustomValidity("");
-          validateDepartment();
-          if (!form.reportValidity()) return;
-          var values = formData();
-          if (!timeIsAllowed(values.loanTime)) {
-            $("loan-time").setCustomValidity(
-              "เลือกเวลา 06:00–09:00 หรือ 12:00–20:00 น.",
-            );
-            $("loan-time").reportValidity();
-            return;
-          }
-          $("form-error").hidden = true;
+        function showReview(values) {
           $("review-list").replaceChildren();
           addReviewRow("ชื่อ-สกุล", values.prefix + values.name);
           addReviewRow("ภาควิชา/กลุ่มสาขา/ศูนย์/สำนักงาน", values.department);
@@ -1163,6 +1170,80 @@
           $("step-fill").classList.remove("active");
           $("step-review").classList.add("active");
           window.scrollTo(0, 0);
+        }
+        $("review-button").addEventListener("click", function () {
+          $("loan-time").setCustomValidity("");
+          validateDepartment();
+          if (!form.reportValidity()) return;
+          var values = formData();
+          if (!timeIsAllowed(values.loanTime)) {
+            $("loan-time").setCustomValidity(
+              "เลือกเวลา 06:00–09:00 หรือ 12:00–20:00 น.",
+            );
+            $("loan-time").reportValidity();
+            return;
+          }
+          $("form-error").hidden = true;
+          if (
+            typeof google === "undefined" ||
+            !google.script ||
+            !google.script.run
+          ) {
+            $("form-error").textContent =
+              "ไม่สามารถตรวจสอบสถานะบัตรได้ กรุณาเปิดแบบฟอร์มผ่านเว็บไซต์ SS SPORT CENTER";
+            $("form-error").hidden = false;
+            return;
+          }
+          var button = $("review-button");
+          button.disabled = true;
+          button.textContent = "กำลังตรวจสอบสถานะบัตร...";
+          google.script.run
+            .withSuccessHandler(function (result) {
+              button.disabled = false;
+              button.textContent = "ตรวจสอบข้อมูล";
+              if (
+                !result ||
+                !result.ok ||
+                !Array.isArray(result.cards) ||
+                !result.date
+              ) {
+                $("form-error").textContent =
+                  "โหลดสถานะบัตรไม่สำเร็จ กรุณาลองใหม่";
+                $("form-error").hidden = false;
+                return;
+              }
+              if (values.loanDate !== result.date) {
+                $("form-error").textContent =
+                  "วันที่ของคำขอไม่ตรงกับวันปัจจุบัน กรุณาโหลดหน้าใหม่";
+                $("form-error").hidden = false;
+                return;
+              }
+              var slot = selectedSlot();
+              var selectedCard = result.cards.filter(function (card) {
+                return card.card === values.card;
+              })[0];
+              cardStatuses = result.cards;
+              refreshAvailableCards();
+              if (
+                !selectedCard ||
+                !selectedCard.slots ||
+                selectedCard.slots[slot] !== "free"
+              ) {
+                $("form-error").textContent =
+                  "บัตรนี้ถูกจองในรอบที่เลือกแล้ว กรุณาเลือกบัตรหรือรอบอื่น";
+                $("form-error").hidden = false;
+                return;
+              }
+              showReview(values);
+            })
+            .withFailureHandler(function () {
+              button.disabled = false;
+              button.textContent = "ตรวจสอบข้อมูล";
+              $("form-error").textContent =
+                "ตรวจสอบสถานะบัตรไม่สำเร็จ กรุณาลองใหม่";
+              $("form-error").hidden = false;
+            })
+            .getCardStatusesForSession(sessionToken);
         });
         $("edit-button").addEventListener("click", function () {
           $("review-panel").hidden = true;
@@ -1219,8 +1300,7 @@
               $("success-card-number").textContent = result.card;
               $("summary-name").textContent =
                 submittedValues.prefix + submittedValues.name;
-              $("summary-department").textContent =
-                submittedValues.department;
+              $("summary-department").textContent = submittedValues.department;
               $("summary-employee-type").textContent =
                 submittedValues.employeeType;
               $("summary-phone").textContent = submittedValues.phone;
