@@ -20,6 +20,10 @@
 | `css-base.html`, `js-common.html` | CSS และ JavaScript ที่ใช้ร่วมกัน |
 | `docs/smoke-test.md` | checklist ทดสอบผ่าน test deployment |
 
+## รูปภาพจาก Google Drive
+
+ตั้งสิทธิ์ไฟล์รูปเป็น Anyone with the link — Viewer แล้วแทนที่ `PASTE_LOGO_FILE_ID`, `PASTE_NEWS_HOURS_FILE_ID` และ `PASTE_NEWS_MARATHON_FILE_ID` ใน `index.html` / `login.html` ด้วย File ID จากลิงก์ Drive รูปข่าวควรกว้างไม่เกิน 800px และมีขนาดประมาณไม่เกิน 60KB ต่อรูป
+
 ## ตั้งค่าและ deploy ด้วย clasp
 
 ต้องใช้ Node.js 20 ขึ้นไป, npm, สิทธิ์เข้าถึง Apps Script project และเปิดใช้ Apps Script API
