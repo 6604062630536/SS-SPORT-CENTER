@@ -97,6 +97,8 @@ var INTEREST_ACTIVITIES = [
   "SAUNA",
   "SWIMING POOL",
 ];
+// Keep the preview activities in the same order as the existing result-page demo.
+var DEMO_ACTIVITIES_ = [INTEREST_ACTIVITIES[12], INTEREST_ACTIVITIES[10]];
 var EMPLOYEE_TYPES = [
   "ข้าราชการ",
   "พนักงานมหาวิทยาลัย",
@@ -328,6 +330,9 @@ function doGet(e) {
   var template = HtmlService.createTemplateFromFile(page);
   template.appUrl = ScriptApp.getService().getUrl() || "";
   template.token = String(p.token || "").replace(/[^a-zA-Z0-9\-]/g, "");
+  template.departments = CONFIG.DEPARTMENTS;
+  template.activities = INTEREST_ACTIVITIES;
+  template.demoActivities = DEMO_ACTIVITIES_;
   template.card = /^\d{1,6}$/.test(String(p.card || ""))
     ? String(p.card)
     : "";

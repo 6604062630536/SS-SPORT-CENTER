@@ -758,97 +758,15 @@
         <form id="quiz-form">
           <fieldset class="quiz-options">
             <legend>กิจกรรมที่สนใจวันนี้ (เลือกได้หลายรายการ)</legend>
-            <label class="quiz-option"
-              ><input
-                type="checkbox"
-                name="interests"
-                value="AERO-BOX"
-              /><span>AERO-BOX</span></label
-            >
-            <label class="quiz-option"
-              ><input
-                type="checkbox"
-                name="interests"
-                value="BODY CHALLENGE"
-              /><span>BODY CHALLENGE</span></label
-            >
-            <label class="quiz-option"
-              ><input
-                type="checkbox"
-                name="interests"
-                value="STEP"
-              /><span>STEP</span></label
-            >
-            <label class="quiz-option"
-              ><input
-                type="checkbox"
-                name="interests"
-                value="TABATA(FREE)"
-              /><span>TABATA(FREE)</span></label
-            >
-            <label class="quiz-option"
-              ><input
-                type="checkbox"
-                name="interests"
-                value="ZUMBA"
-              /><span>ZUMBA</span></label
-            >
-            <label class="quiz-option"
-              ><input
-                type="checkbox"
-                name="interests"
-                value="AEROBIC"
-              /><span>AEROBIC</span></label
-            >
-            <label class="quiz-option"
-              ><input
-                type="checkbox"
-                name="interests"
-                value="YOGA"
-              /><span>YOGA</span></label
-            >
-            <label class="quiz-option"
-              ><input
-                type="checkbox"
-                name="interests"
-                value="CIRCUIT"
-              /><span>CIRCUIT</span></label
-            >
-            <label class="quiz-option"
-              ><input
-                type="checkbox"
-                name="interests"
-                value="STEP &amp; TONE"
-              /><span>STEP &amp; TONE</span></label
-            >
-            <label class="quiz-option"
-              ><input
-                type="checkbox"
-                name="interests"
-                value="FITBALL"
-              /><span>FITBALL</span></label
-            >
-            <label class="quiz-option"
-              ><input
-                type="checkbox"
-                name="interests"
-                value="FITNESS"
-              /><span>FITNESS</span></label
-            >
-            <label class="quiz-option"
-              ><input
-                type="checkbox"
-                name="interests"
-                value="SAUNA"
-              /><span>SAUNA</span></label
-            >
-            <label class="quiz-option"
-              ><input
-                type="checkbox"
-                name="interests"
-                value="SWIMING POOL"
-              /><span>SWIMING POOL</span></label
-            >
+            <? activities.forEach(function (activity) { ?>
+              <label class="quiz-option"
+                ><input
+                  type="checkbox"
+                  name="interests"
+                  value="<?= activity ?>"
+                /><span><?= activity ?></span></label
+              >
+            <? }); ?>
           </fieldset>
           <button class="btn" id="quiz-button" type="submit">
             บันทึกคำตอบและเข้าสู่ระบบ

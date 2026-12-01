@@ -195,7 +195,11 @@
       }
     </style>
   </head>
-  <body data-app-url="<?= appUrl ?>" data-token="<?= token ?>">
+  <body
+    data-app-url="<?= appUrl ?>"
+    data-token="<?= token ?>"
+    data-demo-activities="<?= JSON.stringify(demoActivities) ?>"
+  >
     <div class="wrap">
       <div class="top">
         <b>SS SPORT CENTER</b
@@ -280,7 +284,9 @@
         card: "000007",
         date: "11/24/26",
         time: "09:00",
-        activities: ["SWIMING POOL", "FITNESS"],
+        activities: JSON.parse(
+          document.body.getAttribute("data-demo-activities") || "[]",
+        ),
       };
 
       var $ = SS.$;
