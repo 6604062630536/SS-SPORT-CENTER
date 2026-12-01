@@ -7,6 +7,8 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <title>ยืมบัตรเข้าใช้บริการ | SS SPORT CENTER</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Inter:wght@400;600&display=swap"
@@ -879,6 +881,9 @@
         </form>
       </section>
 
+      <p class="status-message" id="boot-loading" style="margin:48px 0;text-align:center">
+        กำลังโหลด...
+      </p>
       <div id="app-content" hidden>
         <header>
           <img
@@ -1307,16 +1312,21 @@
       }
 
       function showQuiz() {
+        $("boot-loading").hidden = true;
         $("quiz-panel").hidden = false;
         $("app-content").hidden = true;
       }
 
-      function showApp() {
+      function showApp(initial) {
+        $("boot-loading").hidden = true;
         $("quiz-panel").hidden = true;
         $("app-content").hidden = false;
-        refresh();
+        if (initial && initial.cards) renderCards(initial);
+        else refresh();
         if (API_URL && refreshTimer === null) {
-          refreshTimer = setInterval(refresh, CONFIG.REFRESH_MS);
+          refreshTimer = setInterval(function () {
+            if (!document.hidden) refresh();
+          }, CONFIG.REFRESH_MS);
           document.addEventListener("visibilitychange", function () {
             if (!document.hidden && !$("app-content").hidden) refresh();
           });
@@ -1522,13 +1532,13 @@
             } else {
               $("loan").href = "request-form.html";
             }
-            if (result.quizCompleted) showApp();
+            if (result.quizCompleted) showApp(result);
             else showQuiz();
           })
           .withFailureHandler(function () {
             goToLogin();
           })
-          .validateSession(storedToken);
+          .getCardStatusesForSession(storedToken);
       } else {
         goToLogin();
       }

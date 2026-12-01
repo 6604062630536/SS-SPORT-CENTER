@@ -34,7 +34,7 @@ var CONFIG = {
   SHEET_NAME: "การตอบแบบฟอร์ม 1",
   REQUEST_SHEET_NAME: "คำขอยืมบัตร",
   FIRST_CARD_NUMBER: 7,
-  CACHE_SECONDS: 20,
+  CACHE_SECONDS: 90,
   TIME_ZONE: "Asia/Bangkok",
   DEPARTMENTS: [
     "ภาควิชา : วิศวกรรมคอมพิวเตอร์",
@@ -232,34 +232,48 @@ function minutesOf_(p, tz, fallback) {
   return hour * 60 + parseInt(match[2], 10);
 }
 
-function getRecentRecords_() {
-  return cached_("recentRecords", function () {
-    var tz = CONFIG.TIME_ZONE;
+function getSnapshot_() {
+  return cached_("snapshot", function () {
+    var tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
     var yesterday = Utilities.formatDate(
       new Date(Date.now() - 86400000),
       tz,
       "yyyy-MM-dd",
     );
-    var all = readRecords_().filter(function (record) {
-      return record.key;
+    var all = readRecords_().filter(function (r) {
+      return r.key;
     });
-    var lastIndex = {};
-    all.forEach(function (record, index) {
-      lastIndex[record.key] = index;
+
+    var latest = {},
+      lastIndex = {};
+    all.forEach(function (r, i) {
+      latest[r.key] = r;
+      lastIndex[r.key] = i;
     });
-    return all
-      .filter(function (record, index) {
-        return record.dateIso >= yesterday || lastIndex[record.key] === index;
+
+    var recent = all
+      .filter(function (r, i) {
+        return r.dateIso >= yesterday || lastIndex[r.key] === i;
       })
-      .map(function (record) {
+      .map(function (r) {
         return {
-          key: record.key,
-          type: record.type,
-          dateIso: record.dateIso,
-          minutes: record.minutes,
+          key: r.key,
+          type: r.type,
+          dateIso: r.dateIso,
+          minutes: r.minutes,
         };
       });
+
+    return { latest: latest, recent: recent };
   });
+}
+
+function getLatestRecords_() {
+  return getSnapshot_().latest;
+}
+
+function getRecentRecords_() {
+  return getSnapshot_().recent;
 }
 
 /* ---------- Web app ---------- */
@@ -758,16 +772,6 @@ function lookup_(card) {
   };
 }
 
-function getLatestRecords_() {
-  return cached_("latestRecords", function () {
-    var latest = {};
-    readRecords_().forEach(function (record) {
-      if (record.key) latest[record.key] = record;
-    });
-    return latest;
-  });
-}
-
 /* ---------- อ่านข้อมูลจากชีต ---------- */
 
 function getSheet_() {
@@ -824,13 +828,17 @@ function readRecordsFromSheet_(sh, tz) {
   var lastRow = sh.getLastRow(),
     lastCol = sh.getLastColumn();
   if (lastRow < 2) return [];
-  var rng = sh.getRange(1, 1, lastRow, lastCol);
-  var vals = rng.getValues();
-  var map = mapColumns_(vals[0]);
+  var MAX_ROWS = 300;
+  var startRow = Math.max(2, lastRow - MAX_ROWS + 1);
+  var header = sh.getRange(1, 1, 1, lastCol).getValues()[0];
+  var body = sh
+    .getRange(startRow, 1, lastRow - startRow + 1, lastCol)
+    .getValues();
+  var map = mapColumns_(header);
   var out = [];
 
-  for (var r = 1; r < lastRow; r++) {
-    var v = vals[r];
+  for (var r = 0; r < body.length; r++) {
+    var v = body[r];
     var purpose = pick_(v, map.purpose);
     var loanDate = pick_(v, map.loanDate);
     var type = purpose
@@ -853,7 +861,7 @@ function readRecordsFromSheet_(sh, tz) {
     var actP = pick_(v, map.activities);
 
     out.push({
-      row: r + 1,
+      row: startRow + r,
       type: type,
       key: cardP ? cardKey_(cardP.d) : "",
       email: emailP ? emailP.d.toLowerCase() : "",
@@ -920,8 +928,7 @@ function onFormSubmit() {
 function invalidateRecordCaches_() {
   var cache = CacheService.getScriptCache();
   cache.remove("stats");
-  cache.remove("latestRecords");
-  cache.remove("recentRecords");
+  cache.remove("snapshot");
 }
 
 function installTrigger() {
@@ -1112,6 +1119,7 @@ function saveInterestQuiz(token, selections) {
     } else {
       sheet.appendRow(values);
     }
+    CacheService.getScriptCache().put("QUIZ_" + user.email, "1", 21600);
     return { ok: true };
   } finally {
     lock.releaseLock();
@@ -1145,14 +1153,21 @@ function getInterestSheet_(create) {
 }
 
 function hasInterestAnswer_(email) {
+  var cache = CacheService.getScriptCache();
+  var cacheKey = "QUIZ_" + email;
+  if (cache.get(cacheKey) === "1") return true;
+
   var sheet = getInterestSheet_(false);
   if (!sheet || sheet.getLastRow() < 2) return false;
-  return sheet
+  var found = sheet
     .getRange(2, 2, sheet.getLastRow() - 1, 1)
     .getDisplayValues()
     .some(function (row) {
-      return String(row[0]).trim().toLowerCase() === email;
+      return String(row[0]).trim().toLowerCase() === String(email).trim().toLowerCase();
     });
+
+  if (found) cache.put(cacheKey, "1", 21600);
+  return found;
 }
 
 /**
@@ -1161,7 +1176,7 @@ function hasInterestAnswer_(email) {
  */
 function getCachedUsers_() {
   const cache = CacheService.getScriptCache();
-  const cacheKey = "ALL_STAFF_USERS_V2";
+  const cacheKey = "ALL_STAFF_USERS_V3";
   const cachedData = cache.get(cacheKey);
 
   if (cachedData) {
@@ -1183,17 +1198,8 @@ function getCachedUsers_() {
   const userList = data
     .filter((row) => row[4] && row[4].toString().trim() !== "") // กรองเฉพาะแถวที่มีอีเมล
     .map((row) => ({
-      prefixTh: row[0] ? row[0].toString().trim() : "",
-      firstName: row[1] ? row[1].toString().trim() : "",
-      lastName: row[2] ? row[2].toString().trim() : "",
-      fullNameTh: `${row[1] || ""} ${row[2] || ""}`.trim(), // รวม ชื่อ-นามสกุล ให้พร้อมใช้งาน
-      staffGroup: row[3] ? row[3].toString().trim() : "",
-      email: row[4] ? row[4].toString().trim() : "",
-      prefixEn: row[5] ? row[5].toString().trim() : "",
-      firstNameEn: row[6] ? row[6].toString().trim() : "",
-      lastNameEn: row[7] ? row[7].toString().trim() : "",
-      department: row[8] ? row[8].toString().trim() : "", // ภาควิชา
-      unit: row[9] ? row[9].toString().trim() : "", // งาน
+      fullNameTh: `${row[1] || ""} ${row[2] || ""}`.trim(),
+      email: row[4].toString().trim(),
     }));
 
   // บันทึกลง Cache เป็นเวลา 3600 วินาที (1 ชั่วโมง)
@@ -1213,5 +1219,6 @@ function getCachedUsers_() {
 function clearUserCache() {
   CacheService.getScriptCache().remove("ALL_STAFF_USERS_V1");
   CacheService.getScriptCache().remove("ALL_STAFF_USERS_V2");
+  CacheService.getScriptCache().remove("ALL_STAFF_USERS_V3");
   Logger.log("ล้าง Cache รายชื่อเรียบร้อยแล้ว");
 }
