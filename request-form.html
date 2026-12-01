@@ -443,6 +443,7 @@
     data-token="<?= token ?>"
     data-card="<?= card ?>"
     data-slot="<?= slot ?>"
+    data-slots="<?= JSON.stringify(slots) ?>"
   >
     <main class="wrap">
       <header id="form-header">
@@ -807,10 +808,33 @@
           SS.bodyAttr("data-card") || params.get("card") || "";
         var requestedSlot =
           SS.bodyAttr("data-slot") || params.get("slot") || "";
-        var SLOT_LIMITS = {
-          morning: { startH: 6, endH: 9, text: "รอบเช้า 06:00–09:00 น." },
-          afternoon: { startH: 12, endH: 20, text: "รอบบ่าย 12:00–20:00 น." },
-        };
+        var slotConfig = JSON.parse(SS.bodyAttr("data-slots"));
+        function formatSlotTime(minutes) {
+          var hour = Math.floor(minutes / 60);
+          var minute = minutes % 60;
+          return (
+            (hour < 10 ? "0" : "") +
+            hour +
+            ":" +
+            (minute < 10 ? "0" : "") +
+            minute
+          );
+        }
+        var SLOT_LIMITS = {};
+        Object.keys(slotConfig).forEach(function (slotName) {
+          var slot = slotConfig[slotName];
+          SLOT_LIMITS[slotName] = {
+            startH: Math.floor(slot.start / 60),
+            endH: Math.floor(slot.end / 60),
+            text:
+              slot.label +
+              " " +
+              formatSlotTime(slot.start) +
+              "–" +
+              formatSlotTime(slot.end) +
+              " น.",
+          };
+        });
         if (!SLOT_LIMITS[requestedSlot]) requestedSlot = "";
         var MINUTE_STEP = 5;
         var hourSel = $("loan-hour");
@@ -829,7 +853,9 @@
           hidden: "loan-time",
           hours: loanHours,
           minuteStep: MINUTE_STEP,
-          endHours: [9, 20],
+          endHours: Object.keys(SLOT_LIMITS).map(function (slotName) {
+            return SLOT_LIMITS[slotName].endH;
+          }),
           onSync: refreshAvailableCards,
         });
         if (requestedSlot) {
@@ -1034,10 +1060,12 @@
         function timeIsAllowed(value) {
           var parts = value.split(":");
           var minutes = Number(parts[0]) * 60 + Number(parts[1]);
-          return (
-            (minutes >= 360 && minutes <= 540) ||
-            (minutes >= 720 && minutes <= 1200)
-          );
+          return Object.keys(slotConfig).some(function (slotName) {
+            return (
+              minutes >= slotConfig[slotName].start &&
+              minutes <= slotConfig[slotName].end
+            );
+          });
         }
         function addReviewRow(label, value) {
           var item = document.createElement("div");

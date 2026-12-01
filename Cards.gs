@@ -1,0 +1,228 @@
+function slotOf_(minutes) {
+  if (minutes >= SLOTS.morning.start && minutes <= SLOTS.morning.end)
+    return "morning";
+  if (minutes >= SLOTS.afternoon.start && minutes <= SLOTS.afternoon.end)
+    return "afternoon";
+  return "";
+}
+
+function nowInfo_() {
+  var tz = CONFIG.TIME_ZONE;
+  var formatted = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd HH:mm");
+  var parts = formatted.split(" ");
+  var timeParts = parts[1].split(":");
+  return {
+    date: parts[0],
+    time: parts[1],
+    timezone: tz,
+    minutes: Number(timeParts[0]) * 60 + Number(timeParts[1]),
+  };
+}
+
+function slotState_(cardRecs, slot, dateIso, now) {
+  var cfg = SLOTS[slot];
+  if (!cfg) return "closed";
+  if (dateIso === now.date && now.minutes > cfg.end) return "closed";
+
+  var lastInSlot = -1;
+  cardRecs.forEach(function (record, index) {
+    if (
+      record.type === "loan" &&
+      record.dateIso === dateIso &&
+      slotOf_(record.minutes) === slot
+    ) {
+      lastInSlot = index;
+    }
+  });
+  if (lastInSlot !== -1) {
+    var returned = cardRecs.slice(lastInSlot + 1).some(function (record) {
+      return record.type === "return";
+    });
+    if (!returned) return "busy";
+  }
+
+  var latest = cardRecs.length ? cardRecs[cardRecs.length - 1] : null;
+  if (latest && latest.type === "loan") {
+    if (latest.dateIso < dateIso) return "busy";
+    if (latest.dateIso === dateIso && !slotOf_(latest.minutes)) return "busy";
+  }
+  return "free";
+}
+
+function getStats() {
+  return cached_("stats", getStats_);
+}
+
+function getCardStatuses() {
+  var latest = getLatestRecords_();
+  var recent = getRecentRecords_();
+  var now = nowInfo_();
+  var byCard = {};
+  recent.forEach(function (record) {
+    (byCard[record.key] = byCard[record.key] || []).push(record);
+  });
+
+  var cards = [];
+  var available = 0;
+  for (var i = 0; i < CONFIG.TOTAL_CARDS; i++) {
+    var key = String(CONFIG.FIRST_CARD_NUMBER + i);
+    var last = latest[key] || null;
+    var isAvailable = !last || last.type !== "loan";
+    if (isAvailable) available++;
+    var slots = {};
+    Object.keys(SLOTS).forEach(function (slot) {
+      slots[slot] = slotState_(byCard[key] || [], slot, now.date, now);
+    });
+    cards.push({
+      card: cardLabel_(key),
+      available: isAvailable,
+      slots: slots,
+      last: last
+        ? {
+            date: last.date,
+            time: last.time,
+            type: last.type,
+          }
+        : null,
+    });
+  }
+  return {
+    ok: true,
+    date: now.date,
+    time: now.time,
+    timezone: now.timezone,
+    total: CONFIG.TOTAL_CARDS,
+    available: available,
+    out: CONFIG.TOTAL_CARDS - available,
+    cards: cards,
+  };
+}
+
+function getCardStatusesForSession(sessionToken) {
+  var user = getUserSession_(sessionToken);
+  if (!user) return { ok: false, quizCompleted: false };
+
+  var quizCompleted = hasInterestAnswer_(user.email);
+  if (!quizCompleted) return { ok: true, quizCompleted: false };
+
+  var statuses = getCardStatuses();
+  return {
+    ok: true,
+    quizCompleted: true,
+    profile: profileForSession_(user),
+    date: statuses.date,
+    time: statuses.time,
+    timezone: statuses.timezone,
+    total: statuses.total,
+    available: statuses.available,
+    out: statuses.out,
+    cards: statuses.cards,
+  };
+}
+
+function getReturnableCardsForSession(sessionToken) {
+  var user = getUserSession_(sessionToken);
+  if (!user) return { ok: false, quizCompleted: false };
+  if (!hasInterestAnswer_(user.email)) {
+    return { ok: true, quizCompleted: false };
+  }
+  return {
+    ok: true,
+    quizCompleted: true,
+    profile: profileForSession_(user),
+    returnableCards: getReturnableCards_(user.email),
+  };
+}
+
+function getBookingHistoryForSession(sessionToken) {
+  var user = getUserSession_(sessionToken);
+  if (!user) return { ok: false, quizCompleted: false, records: [] };
+  if (!hasInterestAnswer_(user.email)) {
+    return { ok: true, quizCompleted: false, records: [] };
+  }
+
+  var email = user.email.toLowerCase();
+  var records = readRecords_()
+    .filter(function (record) {
+      return record.email && record.email.toLowerCase() === email;
+    })
+    .map(function (record) {
+      return {
+        type: record.type,
+        card: record.key ? cardLabel_(record.key) : "",
+        date: record.date,
+        time: record.time,
+        submittedAt: record.submittedAt,
+      };
+    })
+    .reverse();
+
+  return { ok: true, quizCompleted: true, records: records };
+}
+
+function getReturnableCards_(email) {
+  var latest = {};
+  readRecords_().forEach(function (record) {
+    if (record.key) latest[record.key] = record;
+  });
+  var normalizedEmail = String(email || "").toLowerCase();
+  var cards = [];
+  for (var i = 0; i < CONFIG.TOTAL_CARDS; i++) {
+    var key = String(CONFIG.FIRST_CARD_NUMBER + i);
+    var record = latest[key];
+    if (
+      record &&
+      record.type === "loan" &&
+      record.email &&
+      record.email.toLowerCase() === normalizedEmail
+    ) {
+      cards.push(cardLabel_(key));
+    }
+  }
+  return cards;
+}
+
+function lookupCard(card) {
+  return lookup_(card);
+}
+
+function getStats_() {
+  var status = {},
+    loose = 0; // loose = รายการที่ไม่มีเลขบัตร
+  readRecords_().forEach(function (r) {
+    if (r.key) status[r.key] = r.type;
+    else loose = Math.max(0, loose + (r.type === "loan" ? 1 : -1));
+  });
+  var out = loose;
+  Object.keys(status).forEach(function (k) {
+    if (status[k] === "loan") out++;
+  });
+  var total = CONFIG.TOTAL_CARDS;
+  return {
+    ok: true,
+    total: total,
+    out: out,
+    available: Math.max(0, total - out),
+  };
+}
+
+function lookup_(card) {
+  var key = cardKey_(card);
+  if (!key) return { ok: false, error: "missing card" };
+  var last = getLatestRecords_()[key] || null;
+  var label = cardLabel_(key);
+  if (!last) return { ok: true, card: label, last: null };
+  return {
+    ok: true,
+    card: label,
+    last: {
+      type: last.type,
+      date: last.date,
+      time: last.time,
+      activities: last.activities,
+      submittedAt: last.submittedAt,
+    },
+  };
+}
+
+/* ---------- อ่านข้อมูลจากชีต ---------- */
