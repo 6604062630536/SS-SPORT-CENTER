@@ -13,26 +13,10 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Inter:wght@400;600&display=swap"
     />
+    <?!= include_('css-base') ?>
     <style>
-      :root {
-        color-scheme: light;
-        box-sizing: border-box;
-        padding-top: env(safe-area-inset-top, 0px);
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-      }
-      *,
-      *::before,
-      *::after {
-        box-sizing: inherit;
-      }
       html {
         scroll-padding-top: env(safe-area-inset-top, 0px);
-      }
-      body {
-        margin: 0;
-        background: #f5f7fb;
-        color: #1b2d51;
-        font-family: "IBM Plex Sans Thai", system-ui, sans-serif;
       }
       .wrap {
         max-width: 420px;
@@ -655,9 +639,6 @@
         margin-top: 8px !important;
         color: #981313 !important;
       }
-      [hidden] {
-        display: none !important;
-      }
       .auth-panel {
         margin-top: 21px;
         padding: 22px 20px;
@@ -1111,6 +1092,7 @@
         </dialog>
       </div>
     </div>
+    <?!= include_('js-common') ?>
     <script>
       var CONFIG = {
         API_URL:
@@ -1122,49 +1104,13 @@
           tel: "#",
         }, // line เช่น https://line.me/R/ti/p/@xxxx , tel เช่น tel:02xxxxxxx
       };
-      var $ = function (id) {
-        return document.getElementById(id);
-      };
-      var APP_URL = document.body.getAttribute("data-app-url");
-      if (APP_URL && APP_URL.indexOf("<" + "?=") === 0) APP_URL = "";
+      var $ = SS.$;
+      var APP_URL = SS.appUrl;
       var API_URL = APP_URL || CONFIG.API_URL;
-      var SESSION_KEY = "ssSportSessionToken";
       var sessionToken = "";
       var refreshTimer = null;
-      function readToken() {
-        var token = document.body.getAttribute("data-token") || "";
-        if (token.indexOf("<" + "?") === 0) token = "";
-        if (!token) {
-          try {
-            token = sessionStorage.getItem(SESSION_KEY) || "";
-          } catch (e) {}
-        }
-        return token;
-      }
-
-      function tokenUrl(page, token, card, slot) {
-        var pages = {
-          index: "index.html",
-          login: "login.html",
-          request: "request-form.html",
-          "return-request": "return-form.html",
-        };
-        var url = APP_URL
-          ? APP_URL + "?page=" + encodeURIComponent(page)
-          : pages[page];
-        var params = [];
-        if (token) params.push("token=" + encodeURIComponent(token));
-        if (card) params.push("card=" + encodeURIComponent(card));
-        if (slot) params.push("slot=" + encodeURIComponent(slot));
-        return params.length
-          ? url + (url.indexOf("?") === -1 ? "?" : "&") + params.join("&")
-          : url;
-      }
-
-      $("loan").href = APP_URL
-        ? APP_URL + "?page=request"
-        : "request-form.html";
-      if (APP_URL) $("loan").target = "_top"; // Apps Script แสดงหน้าใน iframe ต้องเปิดลิงก์ที่หน้าต่างบนสุด
+      $("loan").href = SS.pageUrl("request");
+      if (APP_URL) SS.setTargetTop($("loan")); // Apps Script แสดงหน้าใน iframe ต้องเปิดลิงก์ที่หน้าต่างบนสุด
       for (var k in CONFIG.LINKS) {
         $(k).href = CONFIG.LINKS[k];
       }
@@ -1232,7 +1178,11 @@
             var time = document.createElement("span");
             round.className = "status-round " + status;
             if (status === "free") {
-              round.href = tokenUrl("request", sessionToken, card.card, slot);
+              round.href = SS.pageUrl("request", {
+                token: sessionToken,
+                card: card.card,
+                slot: slot,
+              });
               round.setAttribute(
                 "aria-label",
                 "เลือกบัตร " +
@@ -1242,7 +1192,7 @@
                   " เวลา " +
                   slotTimes[slot],
               );
-              if (APP_URL) round.target = "_top";
+              if (APP_URL) SS.setTargetTop(round);
             }
             label.className = "status-round-label";
             label.textContent =
@@ -1274,7 +1224,7 @@
       }
 
       function refresh() {
-        request("cards")
+        SS.request("cards", API_URL)
           .then(function (d) {
             renderCards(d);
           })
@@ -1283,32 +1233,8 @@
           });
       }
 
-      function request(action) {
-        if (
-          typeof google !== "undefined" &&
-          google.script &&
-          google.script.run
-        ) {
-          return new Promise(function (resolve, reject) {
-            var runner = google.script.run
-              .withSuccessHandler(resolve)
-              .withFailureHandler(reject);
-            if (action === "cards") runner.getCardStatuses();
-            else runner.getStats();
-          });
-        }
-        return fetch(API_URL + "?action=" + encodeURIComponent(action)).then(
-          function (r) {
-            if (!r.ok) throw new Error("Request failed: " + r.status);
-            return r.json();
-          },
-        );
-      }
-
       function goToLogin() {
-        window.top.location.href = APP_URL
-          ? APP_URL + "?page=login"
-          : "login.html";
+        SS.goTo(SS.pageUrl("login"), false);
       }
 
       function showQuiz() {
@@ -1514,21 +1440,23 @@
           .saveInterestQuiz(sessionToken, selections);
       });
 
-      var storedToken = readToken();
+      var storedToken = SS.readToken();
       if (storedToken && typeof google !== "undefined" && google.script) {
         google.script.run
           .withSuccessHandler(function (result) {
             if (!result || !result.ok) {
               try {
-                sessionStorage.removeItem(SESSION_KEY);
+                SS.clearToken();
               } catch (e) {}
               goToLogin();
               return;
             }
             sessionToken = storedToken;
             if (APP_URL) {
-              $("loan").href = tokenUrl("request", sessionToken);
-              $("loan").target = "_top";
+              $("loan").href = SS.pageUrl("request", {
+                token: sessionToken,
+              });
+              SS.setTargetTop($("loan"));
             } else {
               $("loan").href = "request-form.html";
             }

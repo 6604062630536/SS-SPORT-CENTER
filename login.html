@@ -13,27 +13,8 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap"
     />
+    <?!= include_('css-base') ?>
     <style>
-      :root {
-        color-scheme: light;
-        box-sizing: border-box;
-        padding-top: env(safe-area-inset-top, 0px);
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-      }
-      *,
-      *::before,
-      *::after {
-        box-sizing: inherit;
-      }
-      [hidden] {
-        display: none !important;
-      }
-      body {
-        margin: 0;
-        background: #f5f7fb;
-        color: #1b2d51;
-        font-family: "IBM Plex Sans Thai", system-ui, sans-serif;
-      }
       .wrap {
         width: min(100%, 393px);
         min-height: 100vh;
@@ -130,10 +111,6 @@
         font-weight: 600;
         cursor: pointer;
       }
-      .button:disabled {
-        cursor: wait;
-        opacity: 0.65;
-      }
       .message {
         min-height: 18px;
         margin: 22px 8px 0;
@@ -197,38 +174,10 @@
         กรุณากรอกอีเมลให้ครบถ้วน
       </p>
     </main>
+    <?!= include_('js-common') ?>
     <script>
       (function () {
-        var $ = function (id) {
-          return document.getElementById(id);
-        };
-        var appUrl = document.body.getAttribute("data-app-url") || "";
-        if (appUrl.indexOf("<" + "?=") === 0) appUrl = "";
-        var indexUrl = appUrl ? appUrl + "?page=index" : "index.html";
-        var sessionKey = "ssSportSessionToken";
-
-        function storeToken(token) {
-          try {
-            sessionStorage.setItem(sessionKey, token);
-          } catch (e) {}
-        }
-
-        function readToken() {
-          var token = document.body.getAttribute("data-token") || "";
-          if (token.indexOf("<" + "?") === 0) token = "";
-          if (!token) {
-            try {
-              token = sessionStorage.getItem(sessionKey) || "";
-            } catch (e) {}
-          }
-          return token;
-        }
-
-        function clearToken() {
-          try {
-            sessionStorage.removeItem(sessionKey);
-          } catch (e) {}
-        }
+        var $ = SS.$;
 
         function showMessage(message, isError) {
           var element = $("login-message");
@@ -237,34 +186,19 @@
         }
 
         function goToIndex(token) {
-          var url =
-            indexUrl +
-            (indexUrl.indexOf("?") === -1 ? "?" : "&") +
-            "token=" +
-            encodeURIComponent(token);
-          try {
-            window.top.location.href = url;
-          } catch (e) {
-            window.location.href = url;
-          }
+          SS.goTo(SS.pageUrl("index", { token: token }), true);
         }
 
-        function googleScriptAvailable() {
-          return (
-            typeof google !== "undefined" && google.script && google.script.run
-          );
-        }
-
-        var savedToken = readToken();
-        if (savedToken && googleScriptAvailable()) {
+        var savedToken = SS.readToken();
+        if (savedToken && SS.hasGas()) {
           google.script.run
             .withSuccessHandler(function (result) {
               if (result && result.ok) {
-                storeToken(savedToken);
+                SS.storeToken(savedToken);
                 goToIndex(savedToken);
                 return;
               }
-              clearToken();
+              SS.clearToken();
             })
             .withFailureHandler(function () {
               showMessage(
@@ -277,7 +211,7 @@
 
         $("login-form").addEventListener("submit", function (event) {
           event.preventDefault();
-          if (!googleScriptAvailable()) {
+          if (!SS.hasGas()) {
             showMessage("กรุณาเปิดระบบผ่านเว็บไซต์ SS SPORT CENTER", true);
             return;
           }
@@ -297,7 +231,7 @@
                 );
                 return;
               }
-              storeToken(result.token);
+              SS.storeToken(result.token);
               goToIndex(result.token);
             })
             .withFailureHandler(function (error) {

@@ -13,37 +13,12 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Inter:wght@600&display=swap"
     />
+    <?!= include_('css-base') ?>
     <style>
-      :root {
-        color-scheme: light;
-        box-sizing: border-box;
-        padding-top: env(safe-area-inset-top, 0px);
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-      }
-      *,
-      *::before,
-      *::after {
-        box-sizing: inherit;
-      }
-      [hidden] {
-        display: none !important;
-      }
-      body {
-        margin: 0;
-        background: #f5f7fb;
-        color: #1b2d51;
-        font-family: "IBM Plex Sans Thai", system-ui, sans-serif;
-      }
       .wrap {
         max-width: 420px;
         margin: 0 auto;
         padding: 40px 24px 32px;
-      }
-      .brand {
-        margin: 0 0 8px;
-        font-size: 12px;
-        line-height: 18px;
-        font-weight: 600;
       }
       h1 {
         margin: 0;
@@ -56,20 +31,6 @@
         color: #65738a;
         font-size: 13px;
         line-height: 20px;
-      }
-      .steps {
-        display: flex;
-        gap: 18px;
-        padding: 10px;
-        border-radius: 10px;
-        background: #e9eef6;
-        color: #65738a;
-        font-size: 12px;
-        line-height: 18px;
-      }
-      .steps .active {
-        color: #1b2d51;
-        font-weight: 600;
       }
       .required-note,
       .helper {
@@ -253,28 +214,6 @@
         font-size: 12px;
         line-height: 18px;
       }
-      .field .time-select {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .field .time-select select {
-        flex: 1;
-        width: auto;
-        min-width: 0;
-        font-size: 16px;
-      }
-      .time-colon,
-      .time-unit {
-        color: #1b2d51;
-        font-size: 16px;
-        font-weight: 600;
-      }
-      .time-unit {
-        color: #65738a;
-        font-size: 13px;
-        font-weight: 500;
-      }
       .button {
         display: block;
         width: 100%;
@@ -291,10 +230,6 @@
         text-align: center;
         text-decoration: none;
         cursor: pointer;
-      }
-      .button:disabled {
-        cursor: wait;
-        opacity: 0.65;
       }
       .button.secondary {
         border: 1px solid #d5dde8;
@@ -906,21 +841,17 @@
       </section>
       <a class="back-link" id="back-link" href="index.html">กลับหน้าหลัก</a>
     </main>
+    <?!= include_('js-common') ?>
     <script>
       (function () {
-        var $ = function (id) {
-          return document.getElementById(id);
-        };
+        var $ = SS.$;
         var form = $("request-form");
-        var appUrl = document.body.getAttribute("data-app-url") || "";
-        if (appUrl.indexOf("<" + "?=") === 0) appUrl = "";
-        function bodyAttr(name) {
-          var value = document.body.getAttribute(name) || "";
-          return value.indexOf("<" + "?") === 0 ? "" : value;
-        }
+        var appUrl = SS.appUrl;
         var params = new URLSearchParams(location.search);
-        var requestedCard = bodyAttr("data-card") || params.get("card") || "";
-        var requestedSlot = bodyAttr("data-slot") || params.get("slot") || "";
+        var requestedCard =
+          SS.bodyAttr("data-card") || params.get("card") || "";
+        var requestedSlot =
+          SS.bodyAttr("data-slot") || params.get("slot") || "";
         var SLOT_LIMITS = {
           morning: { startH: 6, endH: 9, text: "รอบเช้า 06:00–09:00 น." },
           afternoon: { startH: 12, endH: 20, text: "รอบบ่าย 12:00–20:00 น." },
@@ -928,94 +859,40 @@
         if (!SLOT_LIMITS[requestedSlot]) requestedSlot = "";
         var MINUTE_STEP = 5;
         var hourSel = $("loan-hour");
-        var minSel = $("loan-minute");
-        var timeHidden = $("loan-time");
-
-        function pad2(number) {
-          return String(number).padStart(2, "0");
-        }
-        function fillHours(slot) {
-          var keys = slot ? [slot] : ["morning", "afternoon"];
-          hourSel.replaceChildren(new Option("--", ""));
-          keys.forEach(function (key) {
-            for (
-              var hour = SLOT_LIMITS[key].startH;
-              hour <= SLOT_LIMITS[key].endH;
-              hour++
-            ) {
-              hourSel.appendChild(new Option(pad2(hour), pad2(hour)));
-            }
-          });
-        }
-        function fillMinutes() {
-          minSel.replaceChildren(new Option("--", ""));
-          for (var minute = 0; minute < 60; minute += MINUTE_STEP) {
-            minSel.appendChild(
-              new Option(pad2(minute), pad2(minute)),
-            );
+        var loanHours = [];
+        var loanSlots = requestedSlot
+          ? [SLOT_LIMITS[requestedSlot]]
+          : [SLOT_LIMITS.morning, SLOT_LIMITS.afternoon];
+        loanSlots.forEach(function (slot) {
+          for (var hour = slot.startH; hour <= slot.endH; hour++) {
+            loanHours.push(hour);
           }
-        }
-        function syncTime() {
-          var hour = hourSel.value;
-          var isEnd = hour === "09" || hour === "20";
-          Array.prototype.forEach.call(minSel.options, function (option) {
-            option.disabled =
-              isEnd && option.value !== "" && option.value !== "00";
-          });
-          if (isEnd) minSel.value = "00";
-          timeHidden.value =
-            hour && minSel.value ? hour + ":" + minSel.value : "";
-          hourSel.setCustomValidity("");
-        }
-        function setTime(value) {
-          var match = /^(\d{2}):(\d{2})$/.exec(value || "");
-          if (!match) {
-            hourSel.value = "";
-            minSel.value = "";
-            syncTime();
-            return;
-          }
-          var hour = match[1];
-          var minute = Math.floor(Number(match[2]) / MINUTE_STEP) * MINUTE_STEP;
-          if (hour === "09" || hour === "20") minute = 0;
-          hourSel.value = hour;
-          minSel.value = pad2(minute);
-          syncTime();
-        }
-        hourSel.addEventListener("change", syncTime);
-        minSel.addEventListener("change", syncTime);
-        fillHours(requestedSlot);
-        fillMinutes();
+        });
+        var loanTimeSelect = SS.initTimeSelect({
+          hour: "loan-hour",
+          minute: "loan-minute",
+          hidden: "loan-time",
+          hours: loanHours,
+          minuteStep: MINUTE_STEP,
+          endHours: [9, 20],
+          onSync: refreshAvailableCards,
+        });
         if (requestedSlot) {
           $("time-helper").textContent =
             "เลือกไว้: " + SLOT_LIMITS[requestedSlot].text;
         }
-        var sessionToken = (function () {
-          var token = document.body.getAttribute("data-token") || "";
-          if (token.indexOf("<" + "?") === 0) token = "";
-          if (!token) {
-            try {
-              token = sessionStorage.getItem("ssSportSessionToken") || "";
-            } catch (e) {}
-          }
-          return token;
-        })();
-        var tokenQuery = sessionToken
-          ? "&token=" + encodeURIComponent(sessionToken)
-          : "";
-        var homeUrl = appUrl
-          ? appUrl + "?page=index" + tokenQuery
-          : "index.html";
+        var sessionToken = SS.readToken();
+        var tokenParams =
+          appUrl && sessionToken ? { token: sessionToken } : null;
+        var homeUrl = SS.pageUrl("index", tokenParams);
         $("back-link").href = homeUrl;
         $("home-link").href = homeUrl;
-        $("return-link").href = appUrl
-          ? appUrl + "?page=return-request" + tokenQuery
-          : "return-form.html";
+        $("return-link").href = SS.pageUrl("return-request", tokenParams);
         if (appUrl) {
           // Apps Script แสดงหน้าใน iframe ต้องเปิดลิงก์ที่หน้าต่างบนสุด
-          $("back-link").target = "_top";
-          $("home-link").target = "_top";
-          $("return-link").target = "_top";
+          SS.setTargetTop($("back-link"));
+          SS.setTargetTop($("home-link"));
+          SS.setTargetTop($("return-link"));
         }
         var todayValue = "";
         form.hidden = true;
@@ -1126,7 +1003,7 @@
           $("loan-date").min = todayValue;
           $("loan-date").max = todayValue;
           $("loan-date").value = todayValue;
-          setTime(defaultLoanTime(result.time, requestedSlot));
+          loanTimeSelect.setValue(defaultLoanTime(result.time, requestedSlot));
           applyUserProfile(result.profile);
           cardStatuses = result.cards;
           refreshAvailableCards();
@@ -1179,8 +1056,6 @@
         }
         verifySession();
         $("loan-date").addEventListener("change", refreshAvailableCards);
-        hourSel.addEventListener("change", refreshAvailableCards);
-        minSel.addEventListener("change", refreshAvailableCards);
 
         function formData() {
           var data = new FormData(form);

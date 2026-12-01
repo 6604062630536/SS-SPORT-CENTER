@@ -278,6 +278,18 @@ function getRecentRecords_() {
 
 /* ---------- Web app ---------- */
 
+function include_(filename) {
+  return HtmlService.createHtmlOutputFromFile(filename).getContent();
+}
+
+function includeTemplate_(filename, vars) {
+  var template = HtmlService.createTemplateFromFile(filename);
+  Object.keys(vars || {}).forEach(function (key) {
+    template[key] = vars[key];
+  });
+  return template.evaluate().getContent();
+}
+
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (Object.prototype.hasOwnProperty.call(p, "action")) {

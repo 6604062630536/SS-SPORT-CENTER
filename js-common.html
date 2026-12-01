@@ -1,0 +1,230 @@
+<script>
+  var SS = (function () {
+    var sessionKey = "ssSportSessionToken";
+    var pageFiles = {
+      index: "index.html",
+      login: "login.html",
+      request: "request-form.html",
+      "return-request": "return-form.html",
+    };
+
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    function bodyAttr(name) {
+      var value = document.body.getAttribute(name) || "";
+      return value.indexOf("<" + "?") === 0 ? "" : value;
+    }
+
+    function readToken() {
+      var token = bodyAttr("data-token");
+      if (!token) {
+        try {
+          token = sessionStorage.getItem(sessionKey) || "";
+        } catch (e) {}
+      }
+      return token;
+    }
+
+    function storeToken(token) {
+      try {
+        sessionStorage.setItem(sessionKey, token);
+      } catch (e) {}
+    }
+
+    function clearToken() {
+      try {
+        sessionStorage.removeItem(sessionKey);
+      } catch (e) {}
+    }
+
+    function pageUrl(page, extra) {
+      var url = appUrl
+        ? appUrl + "?page=" + encodeURIComponent(page)
+        : pageFiles[page];
+      var parameters = [];
+      ["token", "card", "slot"].forEach(function (key) {
+        if (extra && extra[key]) {
+          parameters.push(key + "=" + encodeURIComponent(extra[key]));
+        }
+      });
+      return parameters.length
+        ? url + (url.indexOf("?") === -1 ? "?" : "&") + parameters.join("&")
+        : url;
+    }
+
+    function resultPageUrl(baseUrl, page, card) {
+      return (
+        (baseUrl || "") +
+        "?page=" +
+        encodeURIComponent(page) +
+        (card ? "&card=" + encodeURIComponent(card) : "")
+      );
+    }
+
+    function goTo(url, fallbackToCurrent) {
+      try {
+        window.top.location.href = url;
+      } catch (e) {
+        if (!fallbackToCurrent) throw e;
+        window.location.href = url;
+      }
+    }
+
+    function hasGas() {
+      return (
+        typeof google !== "undefined" && google.script && google.script.run
+      );
+    }
+
+    function rpc(functionName) {
+      var args = Array.prototype.slice.call(arguments, 1);
+      return new Promise(function (resolve, reject) {
+        var runner = google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(reject);
+        runner[functionName].apply(runner, args);
+      });
+    }
+
+    function request(action, apiUrl, card, includeCard) {
+      if (hasGas()) {
+        if (action === "cards") return rpc("getCardStatuses");
+        if (action === "lookup") return rpc("lookupCard", card);
+        return rpc("getStats");
+      }
+      return fetch(
+        apiUrl +
+          "?action=" +
+          encodeURIComponent(action) +
+          (includeCard
+            ? "&card=" + encodeURIComponent(card || "")
+            : ""),
+      ).then(function (response) {
+        if (!response.ok) {
+          throw new Error("Request failed: " + response.status);
+        }
+        return response.json();
+      });
+    }
+
+    function setTargetTop(element) {
+      element.target = "_top";
+    }
+
+    function rememberCard(value) {
+      try {
+        localStorage.setItem("ss_card", value);
+      } catch (e) {}
+    }
+
+    function recallCard() {
+      try {
+        return localStorage.getItem("ss_card") || "";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function pad2(number) {
+      return String(number).padStart(2, "0");
+    }
+
+    function initTimeSelect(options) {
+      var hour = $(options.hour);
+      var minute = $(options.minute);
+      var hidden = $(options.hidden);
+      var step = options.minuteStep;
+      if (!Number.isInteger(step) || step < 1 || step > 60) {
+        throw new Error("Invalid time selector minute step");
+      }
+
+      hour.replaceChildren(new Option("--", ""));
+      options.hours.forEach(function (value) {
+        var text = pad2(value);
+        hour.appendChild(new Option(text, text));
+      });
+      minute.replaceChildren(new Option("--", ""));
+      for (var value = 0; value < 60; value += step) {
+        var text = pad2(value);
+        minute.appendChild(new Option(text, text));
+      }
+
+      function sync(notify) {
+        var selectedHour = hour.value;
+        var isEnd =
+          options.endHours &&
+          options.endHours.indexOf(Number(selectedHour)) !== -1;
+        Array.prototype.forEach.call(minute.options, function (option) {
+          option.disabled =
+            isEnd && option.value !== "" && option.value !== "00";
+        });
+        if (isEnd) minute.value = "00";
+        hidden.value =
+          selectedHour && minute.value
+            ? selectedHour + ":" + minute.value
+            : "";
+        hour.setCustomValidity("");
+        if (notify && options.onSync) options.onSync(hidden.value);
+      }
+
+      function setValue(value) {
+        var match = /^(\d{2}):(\d{2})$/.exec(value || "");
+        if (!match) {
+          hour.value = "";
+          minute.value = "";
+          sync(false);
+          return;
+        }
+        var selectedHour = match[1];
+        var selectedMinute =
+          Math.floor(Number(match[2]) / step) * step;
+        if (
+          options.endHours &&
+          options.endHours.indexOf(Number(selectedHour)) !== -1
+        ) {
+          selectedMinute = 0;
+        }
+        hour.value = selectedHour;
+        minute.value = pad2(selectedMinute);
+        sync(false);
+      }
+
+      hour.addEventListener("change", function () {
+        sync(true);
+      });
+      minute.addEventListener("change", function () {
+        sync(true);
+      });
+      sync(false);
+
+      return {
+        setValue: setValue,
+      };
+    }
+
+    var appUrl = bodyAttr("data-app-url");
+    var rawAppUrl = document.body.getAttribute("data-app-url");
+
+    return {
+      $: $,
+      appUrl: appUrl,
+      bodyAttr: bodyAttr,
+      clearToken: clearToken,
+      goTo: goTo,
+      hasGas: hasGas,
+      initTimeSelect: initTimeSelect,
+      pageUrl: pageUrl,
+      readToken: readToken,
+      recallCard: recallCard,
+      rememberCard: rememberCard,
+      rawAppUrl: rawAppUrl,
+      rpc: rpc,
+      request: request,
+      resultPageUrl: resultPageUrl,
+      setTargetTop: setTargetTop,
+      storeToken: storeToken,
+    };
+  })();
+</script>

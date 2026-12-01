@@ -13,37 +13,12 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Inter:wght@600&display=swap"
     />
+    <?!= include_('css-base') ?>
     <style>
-      :root {
-        color-scheme: light;
-        box-sizing: border-box;
-        padding-top: env(safe-area-inset-top, 0px);
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-      }
-      *,
-      *::before,
-      *::after {
-        box-sizing: inherit;
-      }
-      [hidden] {
-        display: none !important;
-      }
-      body {
-        margin: 0;
-        background: #f5f7fb;
-        color: #1b2d51;
-        font-family: "IBM Plex Sans Thai", system-ui, sans-serif;
-      }
       .wrap {
         max-width: 420px;
         margin: 0 auto;
         padding: 40px 24px 32px;
-      }
-      .brand {
-        margin: 0 0 8px;
-        font-size: 12px;
-        line-height: 18px;
-        font-weight: 600;
       }
       h1 {
         margin: 0;
@@ -56,20 +31,6 @@
         color: #65738a;
         font-size: 13px;
         line-height: 20px;
-      }
-      .steps {
-        display: flex;
-        gap: 18px;
-        padding: 10px;
-        border-radius: 10px;
-        background: #e9eef6;
-        color: #65738a;
-        font-size: 12px;
-        line-height: 18px;
-      }
-      .steps .active {
-        color: #1b2d51;
-        font-weight: 600;
       }
       .note,
       .helper {
@@ -170,28 +131,6 @@
         color: #fff;
         font-weight: 600;
       }
-      .field .time-select {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .field .time-select select {
-        flex: 1;
-        width: auto;
-        min-width: 0;
-        font-size: 16px;
-      }
-      .time-colon,
-      .time-unit {
-        color: #1b2d51;
-        font-size: 16px;
-        font-weight: 600;
-      }
-      .time-unit {
-        color: #65738a;
-        font-size: 13px;
-        font-weight: 500;
-      }
       .button {
         display: block;
         width: 100%;
@@ -208,10 +147,6 @@
         text-align: center;
         text-decoration: none;
         cursor: pointer;
-      }
-      .button:disabled {
-        cursor: wait;
-        opacity: 0.65;
       }
       .button.secondary {
         border: 1px solid #d5dde8;
@@ -668,40 +603,24 @@
       </section>
       <a class="back-link" id="back-link" href="index.html">กลับหน้าหลัก</a>
     </main>
+    <?!= include_('js-common') ?>
     <script>
       (function () {
-        var $ = function (id) {
-          return document.getElementById(id);
-        };
+        var $ = SS.$;
         var form = $("return-form");
-        var appUrl = document.body.getAttribute("data-app-url") || "";
-        if (appUrl.indexOf("<" + "?=") === 0) appUrl = "";
-        var sessionToken = (function () {
-          var token = document.body.getAttribute("data-token") || "";
-          if (token.indexOf("<" + "?") === 0) token = "";
-          if (!token) {
-            try {
-              token = sessionStorage.getItem("ssSportSessionToken") || "";
-            } catch (e) {}
-          }
-          return token;
-        })();
-        var tokenQuery = sessionToken
-          ? "&token=" + encodeURIComponent(sessionToken)
-          : "";
-        var homeUrl = appUrl
-          ? appUrl + "?page=index" + tokenQuery
-          : "index.html";
+        var appUrl = SS.appUrl;
+        var sessionToken = SS.readToken();
+        var tokenParams =
+          appUrl && sessionToken ? { token: sessionToken } : null;
+        var homeUrl = SS.pageUrl("index", tokenParams);
         $("home-link").href = homeUrl;
         $("back-link").href = homeUrl;
-        $("loan-link").href = appUrl
-          ? appUrl + "?page=request" + tokenQuery
-          : "request-form.html";
+        $("loan-link").href = SS.pageUrl("request", tokenParams);
         if (appUrl) {
           // Apps Script แสดงหน้าใน iframe ต้องเปิดลิงก์ที่หน้าต่างบนสุด
-          $("back-link").target = "_top";
-          $("home-link").target = "_top";
-          $("loan-link").target = "_top";
+          SS.setTargetTop($("back-link"));
+          SS.setTargetTop($("home-link"));
+          SS.setTargetTop($("loan-link"));
         }
         var today = new Date();
         $("return-date").max =
@@ -711,32 +630,23 @@
           "-" +
           String(today.getDate()).padStart(2, "0");
         var MINUTE_STEP = 5;
-        var rHour = $("return-hour");
-        var rMin = $("return-minute");
-        var rTime = $("return-time");
-        function pad2(number) {
-          return String(number).padStart(2, "0");
-        }
-        rHour.appendChild(new Option("--", ""));
-        for (var hour = 0; hour < 24; hour++) {
-          rHour.appendChild(new Option(pad2(hour), pad2(hour)));
-        }
-        rMin.appendChild(new Option("--", ""));
-        for (var minute = 0; minute < 60; minute += MINUTE_STEP) {
-          rMin.appendChild(new Option(pad2(minute), pad2(minute)));
-        }
-        function syncReturnTime() {
-          rTime.value =
-            rHour.value && rMin.value ? rHour.value + ":" + rMin.value : "";
-        }
-        rHour.addEventListener("change", syncReturnTime);
-        rMin.addEventListener("change", syncReturnTime);
+        var returnHours = [];
+        for (var hour = 0; hour < 24; hour++) returnHours.push(hour);
+        var returnTimeSelect = SS.initTimeSelect({
+          hour: "return-hour",
+          minute: "return-minute",
+          hidden: "return-time",
+          hours: returnHours,
+          minuteStep: MINUTE_STEP,
+        });
         var nowR = new Date();
-        rHour.value = pad2(nowR.getHours());
-        rMin.value = pad2(
-          Math.floor(nowR.getMinutes() / MINUTE_STEP) * MINUTE_STEP,
+        returnTimeSelect.setValue(
+          String(nowR.getHours()).padStart(2, "0") +
+            ":" +
+            String(
+              Math.floor(nowR.getMinutes() / MINUTE_STEP) * MINUTE_STEP,
+            ).padStart(2, "0"),
         );
-        syncReturnTime();
         form.hidden = true;
 
         function loadBorrowedCards(result) {

@@ -13,30 +13,11 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap"
     />
+    <?!= include_('css-base') ?>
     <style>
-      :root {
-        color-scheme: light;
-        box-sizing: border-box;
-        padding-top: env(safe-area-inset-top, 0px);
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-      }
-      *,
-      *::before,
-      *::after {
-        box-sizing: inherit;
-      }
-      [hidden] {
-        display: none !important;
-      }
       html,
       body {
         min-height: 100%;
-      }
-      body {
-        margin: 0;
-        background: #f5f7fb;
-        color: #1b2d51;
-        font-family: "IBM Plex Sans Thai", system-ui, sans-serif;
       }
       .wrap {
         max-width: 420px;
@@ -276,6 +257,7 @@
       <div class="sp"></div>
       <a class="back" id="home" href="?page=index">กลับหน้าหลัก</a>
     </div>
+    <?!= include_('js-common') ?>
     <script>
       var CONFIG = {
         API_URL:
@@ -294,22 +276,11 @@
         activities: ["SWIMING POOL", "FITNESS"],
       };
 
-      var $ = function (id) {
-        return document.getElementById(id);
-      };
-      var APP_URL = document.body.getAttribute("data-app-url");
+      var $ = SS.$;
+      var APP_URL = SS.rawAppUrl;
       var API_URL = APP_URL || CONFIG.API_URL;
-      $("home").href = pageUrl(CONFIG.PAGES.index);
-      $("home").target = "_top";
-
-      function pageUrl(page, card) {
-        return (
-          (APP_URL || "") +
-          "?page=" +
-          encodeURIComponent(page) +
-          (card ? "&card=" + encodeURIComponent(card) : "")
-        );
-      }
+      $("home").href = SS.resultPageUrl(APP_URL, CONFIG.PAGES.index);
+      SS.setTargetTop($("home"));
 
       function show(name, msg) {
         ["lookup", "loading", "view"].forEach(function (n) {
@@ -317,19 +288,6 @@
         });
         if (msg) $("msg").textContent = msg;
       }
-      function remember(v) {
-        try {
-          localStorage.setItem("ss_card", v);
-        } catch (e) {}
-      }
-      function recall() {
-        try {
-          return localStorage.getItem("ss_card") || "";
-        } catch (e) {
-          return "";
-        }
-      }
-
       function render(card, rec) {
         $("cardNo").textContent = card;
         $("date").textContent = rec.date;
@@ -340,7 +298,7 @@
 
       function load(card) {
         show("loading");
-        request("lookup", card)
+        SS.request("lookup", API_URL, card, true)
           .then(function (res) {
             if (!res.ok) throw new Error(res.error);
             if (!res.last) {
@@ -352,44 +310,19 @@
             }
             if (res.last.type !== TYPE) {
               // รายการล่าสุดเป็นอีกประเภท → ไปหน้าที่ตรงกัน
-              window.top.location.href = pageUrl(
+              window.top.location.href = SS.resultPageUrl(
+                APP_URL,
                 CONFIG.PAGES[res.last.type],
                 card,
               );
               return;
             }
-            remember(res.card);
+            SS.rememberCard(res.card);
             render(res.card, res.last);
           })
           .catch(function () {
             show("lookup", "โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
           });
-      }
-
-      function request(action, card) {
-        if (
-          typeof google !== "undefined" &&
-          google.script &&
-          google.script.run
-        ) {
-          return new Promise(function (resolve, reject) {
-            var runner = google.script.run
-              .withSuccessHandler(resolve)
-              .withFailureHandler(reject);
-            if (action === "lookup") runner.lookupCard(card);
-            else runner.getStats();
-          });
-        }
-        return fetch(
-          API_URL +
-            "?action=" +
-            encodeURIComponent(action) +
-            "&card=" +
-            encodeURIComponent(card || ""),
-        ).then(function (r) {
-          if (!r.ok) throw new Error("Request failed: " + r.status);
-          return r.json();
-        });
       }
 
       $("go").onclick = function () {
@@ -413,9 +346,13 @@
       var queryCard = new URLSearchParams(location.search).get("card") || "";
       if (typeof google !== "undefined" && google.script && google.script.url) {
         google.script.url.getLocation(function (url) {
-          start((url.parameter && url.parameter.card) || queryCard || recall());
+          start(
+            (url.parameter && url.parameter.card) ||
+              queryCard ||
+              SS.recallCard(),
+          );
         });
-      } else start(queryCard || recall());
+      } else start(queryCard || SS.recallCard());
     </script>
   </body>
 </html>
