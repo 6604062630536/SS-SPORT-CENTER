@@ -170,25 +170,27 @@
         color: #fff;
         font-weight: 600;
       }
-      .date-time-row {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
+      .field .time-select {
+        display: flex;
+        align-items: center;
+        gap: 8px;
       }
-      .date-time-row .field {
+      .field .time-select select {
+        flex: 1;
+        width: auto;
         min-width: 0;
-        margin-top: 0;
+        font-size: 16px;
       }
-      @media (max-width: 480px) {
-        .date-time-row {
-          grid-template-columns: minmax(0, 1fr);
-        }
-        .date-time-row input[type="date"],
-        .date-time-row input[type="time"] {
-          min-width: 0;
-          max-width: 100%;
-          font-size: 16px;
-        }
+      .time-colon,
+      .time-unit {
+        color: #1b2d51;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .time-unit {
+        color: #65738a;
+        font-size: 13px;
+        font-weight: 500;
       }
       .button {
         display: block;
@@ -548,23 +550,20 @@
 
         <section class="card" aria-labelledby="return-title">
           <h2 id="return-title">03&nbsp; รายละเอียดการคืนบัตร</h2>
-          <div class="date-time-row">
-            <div class="field">
-              <label class="label" for="return-date">วันที่คืนบัตร *</label>
-              <input id="return-date" name="returnDate" type="date" required />
-            </div>
-            <div class="field">
-              <label class="label" for="return-time">เวลาที่คืนบัตร *</label>
-              <input
-                id="return-time"
-                name="returnTime"
-                type="time"
-                step="60"
-                required
-              />
-            </div>
+          <div class="field">
+            <label class="label" for="return-date">วันที่คืนบัตร *</label>
+            <input id="return-date" name="returnDate" type="date" required />
           </div>
-          <p class="helper">ใช้รูปแบบเวลา 24 ชั่วโมง เช่น 06:30 หรือ 13:00</p>
+          <div class="field">
+            <span class="label" id="return-time-label">เวลาที่คืนบัตร (24 ชม.) *</span>
+            <div class="time-select" role="group" aria-labelledby="return-time-label">
+              <select id="return-hour" aria-label="ชั่วโมง" required></select>
+              <span class="time-colon">:</span>
+              <select id="return-minute" aria-label="นาที" required></select>
+              <span class="time-unit">น.</span>
+            </div>
+            <input id="return-time" name="returnTime" type="hidden" />
+          </div>
           <div class="field">
             <label class="label" for="card">เลขบัตรประจำตัวสมาชิก SS *</label>
             <select id="card" name="card" required>
@@ -711,6 +710,33 @@
           String(today.getMonth() + 1).padStart(2, "0") +
           "-" +
           String(today.getDate()).padStart(2, "0");
+        var MINUTE_STEP = 5;
+        var rHour = $("return-hour");
+        var rMin = $("return-minute");
+        var rTime = $("return-time");
+        function pad2(number) {
+          return String(number).padStart(2, "0");
+        }
+        rHour.appendChild(new Option("--", ""));
+        for (var hour = 0; hour < 24; hour++) {
+          rHour.appendChild(new Option(pad2(hour), pad2(hour)));
+        }
+        rMin.appendChild(new Option("--", ""));
+        for (var minute = 0; minute < 60; minute += MINUTE_STEP) {
+          rMin.appendChild(new Option(pad2(minute), pad2(minute)));
+        }
+        function syncReturnTime() {
+          rTime.value =
+            rHour.value && rMin.value ? rHour.value + ":" + rMin.value : "";
+        }
+        rHour.addEventListener("change", syncReturnTime);
+        rMin.addEventListener("change", syncReturnTime);
+        var nowR = new Date();
+        rHour.value = pad2(nowR.getHours());
+        rMin.value = pad2(
+          Math.floor(nowR.getMinutes() / MINUTE_STEP) * MINUTE_STEP,
+        );
+        syncReturnTime();
         form.hidden = true;
 
         function loadBorrowedCards(result) {

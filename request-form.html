@@ -253,26 +253,27 @@
         font-size: 12px;
         line-height: 18px;
       }
-      .date-time-row {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-        margin-top: 14px;
+      .field .time-select {
+        display: flex;
+        align-items: center;
+        gap: 8px;
       }
-      .date-time-row .field {
+      .field .time-select select {
+        flex: 1;
+        width: auto;
         min-width: 0;
-        margin-top: 0;
+        font-size: 16px;
       }
-      @media (max-width: 480px) {
-        .date-time-row {
-          grid-template-columns: minmax(0, 1fr);
-        }
-        .date-time-row input[type="date"],
-        .date-time-row input[type="time"] {
-          min-width: 0;
-          max-width: 100%;
-          font-size: 16px;
-        }
+      .time-colon,
+      .time-unit {
+        color: #1b2d51;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .time-unit {
+        color: #65738a;
+        font-size: 13px;
+        font-weight: 500;
       }
       .button {
         display: block;
@@ -737,23 +738,23 @@
               required
             />
           </div>
-          <div class="date-time-row">
-            <div class="field">
-              <label class="field-label" for="loan-date">วันที่ยืมบัตร *</label>
-              <input id="loan-date" name="loanDate" type="date" required />
-            </div>
-            <div class="field">
-              <label class="field-label" for="loan-time">เวลาที่ขอยืม *</label>
-              <input
-                id="loan-time"
-                name="loanTime"
-                type="time"
-                step="60"
-                required
-              />
-            </div>
+          <div class="field">
+            <label class="field-label" for="loan-date">วันที่ยืมบัตร *</label>
+            <input id="loan-date" name="loanDate" type="date" required />
           </div>
-          <p class="helper">ใช้รูปแบบเวลา 24 ชั่วโมง เช่น 06:30 หรือ 13:00</p>
+          <div class="field">
+            <span class="field-label" id="loan-time-label">เวลาที่ขอยืม (24 ชม.) *</span>
+            <div class="time-select" role="group" aria-labelledby="loan-time-label">
+              <select id="loan-hour" aria-label="ชั่วโมง" required></select>
+              <span class="time-colon">:</span>
+              <select id="loan-minute" aria-label="นาที" required></select>
+              <span class="time-unit">น.</span>
+            </div>
+            <input id="loan-time" name="loanTime" type="hidden" />
+            <p class="helper" id="time-helper">
+              ให้ยืมได้ 06:00–09:00 น. และ 12:00–20:00 น.
+            </p>
+          </div>
           <div class="field">
             <label class="field-label" for="card"
               >เลขบัตรประจำตัวสมาชิก SS *</label
@@ -913,8 +914,82 @@
         var form = $("request-form");
         var appUrl = document.body.getAttribute("data-app-url") || "";
         if (appUrl.indexOf("<" + "?=") === 0) appUrl = "";
-        var requestedCard = document.body.getAttribute("data-card") || "";
-        var requestedSlot = document.body.getAttribute("data-slot") || "";
+        function bodyAttr(name) {
+          var value = document.body.getAttribute(name) || "";
+          return value.indexOf("<" + "?") === 0 ? "" : value;
+        }
+        var params = new URLSearchParams(location.search);
+        var requestedCard = bodyAttr("data-card") || params.get("card") || "";
+        var requestedSlot = bodyAttr("data-slot") || params.get("slot") || "";
+        var SLOT_LIMITS = {
+          morning: { startH: 6, endH: 9, text: "รอบเช้า 06:00–09:00 น." },
+          afternoon: { startH: 12, endH: 20, text: "รอบบ่าย 12:00–20:00 น." },
+        };
+        if (!SLOT_LIMITS[requestedSlot]) requestedSlot = "";
+        var MINUTE_STEP = 5;
+        var hourSel = $("loan-hour");
+        var minSel = $("loan-minute");
+        var timeHidden = $("loan-time");
+
+        function pad2(number) {
+          return String(number).padStart(2, "0");
+        }
+        function fillHours(slot) {
+          var keys = slot ? [slot] : ["morning", "afternoon"];
+          hourSel.replaceChildren(new Option("--", ""));
+          keys.forEach(function (key) {
+            for (
+              var hour = SLOT_LIMITS[key].startH;
+              hour <= SLOT_LIMITS[key].endH;
+              hour++
+            ) {
+              hourSel.appendChild(new Option(pad2(hour), pad2(hour)));
+            }
+          });
+        }
+        function fillMinutes() {
+          minSel.replaceChildren(new Option("--", ""));
+          for (var minute = 0; minute < 60; minute += MINUTE_STEP) {
+            minSel.appendChild(
+              new Option(pad2(minute), pad2(minute)),
+            );
+          }
+        }
+        function syncTime() {
+          var hour = hourSel.value;
+          var isEnd = hour === "09" || hour === "20";
+          Array.prototype.forEach.call(minSel.options, function (option) {
+            option.disabled =
+              isEnd && option.value !== "" && option.value !== "00";
+          });
+          if (isEnd) minSel.value = "00";
+          timeHidden.value =
+            hour && minSel.value ? hour + ":" + minSel.value : "";
+          hourSel.setCustomValidity("");
+        }
+        function setTime(value) {
+          var match = /^(\d{2}):(\d{2})$/.exec(value || "");
+          if (!match) {
+            hourSel.value = "";
+            minSel.value = "";
+            syncTime();
+            return;
+          }
+          var hour = match[1];
+          var minute = Math.floor(Number(match[2]) / MINUTE_STEP) * MINUTE_STEP;
+          if (hour === "09" || hour === "20") minute = 0;
+          hourSel.value = hour;
+          minSel.value = pad2(minute);
+          syncTime();
+        }
+        hourSel.addEventListener("change", syncTime);
+        minSel.addEventListener("change", syncTime);
+        fillHours(requestedSlot);
+        fillMinutes();
+        if (requestedSlot) {
+          $("time-helper").textContent =
+            "เลือกไว้: " + SLOT_LIMITS[requestedSlot].text;
+        }
         var sessionToken = (function () {
           var token = document.body.getAttribute("data-token") || "";
           if (token.indexOf("<" + "?") === 0) token = "";
@@ -1051,7 +1126,7 @@
           $("loan-date").min = todayValue;
           $("loan-date").max = todayValue;
           $("loan-date").value = todayValue;
-          $("loan-time").value = defaultLoanTime(result.time, requestedSlot);
+          setTime(defaultLoanTime(result.time, requestedSlot));
           applyUserProfile(result.profile);
           cardStatuses = result.cards;
           refreshAvailableCards();
@@ -1104,7 +1179,8 @@
         }
         verifySession();
         $("loan-date").addEventListener("change", refreshAvailableCards);
-        $("loan-time").addEventListener("change", refreshAvailableCards);
+        hourSel.addEventListener("change", refreshAvailableCards);
+        minSel.addEventListener("change", refreshAvailableCards);
 
         function formData() {
           var data = new FormData(form);
@@ -1174,15 +1250,15 @@
           window.scrollTo(0, 0);
         }
         $("review-button").addEventListener("click", function () {
-          $("loan-time").setCustomValidity("");
+          hourSel.setCustomValidity("");
           validateDepartment();
           if (!form.reportValidity()) return;
           var values = formData();
           if (!timeIsAllowed(values.loanTime)) {
-            $("loan-time").setCustomValidity(
+            hourSel.setCustomValidity(
               "เลือกเวลา 06:00–09:00 หรือ 12:00–20:00 น.",
             );
-            $("loan-time").reportValidity();
+            hourSel.reportValidity();
             return;
           }
           $("form-error").hidden = true;
