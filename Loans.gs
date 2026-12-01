@@ -62,6 +62,12 @@ function validateLoanTime_(hour, minute) {
   return minutes;
 }
 
+/**
+ * Saves a validated card loan request.
+ * @param {Object} data Loan request fields.
+ * @param {string} sessionToken Session token.
+ * @return {Object} Save result and card label.
+ */
 function saveLoanRequest(data, sessionToken) {
   var user = requireUserSession_(sessionToken, true);
   if (!data || typeof data !== "object") {
@@ -146,6 +152,12 @@ function saveLoanRequest(data, sessionToken) {
   }
 }
 
+/**
+ * Saves a validated card return request.
+ * @param {Object} data Return request fields.
+ * @param {string} sessionToken Session token.
+ * @return {Object} Save result and card label.
+ */
 function saveReturnRequest(data, sessionToken) {
   var user = requireUserSession_(sessionToken, true);
   if (!data || typeof data !== "object") {

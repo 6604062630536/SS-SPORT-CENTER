@@ -1,3 +1,8 @@
+/**
+ * Authenticates a staff member by email and creates a session.
+ * @param {string} emailInput Email address to authenticate.
+ * @return {Object} Login result and session data.
+ */
 function loginUser(emailInput) {
   var email = String(emailInput || "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
@@ -36,6 +41,11 @@ function loginUser(emailInput) {
   };
 }
 
+/**
+ * Checks whether a session token is valid.
+ * @param {string} token Session token.
+ * @return {Object} Session status and user data.
+ */
 function validateSession(token) {
   var user = getUserSession_(token);
   if (!user) return { ok: false };
@@ -148,6 +158,10 @@ function getCachedUsers_() {
 
 /**
  * ฟังก์ชันล้าง Cache (กดรันฟังก์ชันนี้ใน Apps Script เมื่อมีการเพิ่ม/แก้ไขรายชื่อใน Sheet)
+ */
+/**
+ * Clears cached staff directory data after the source list changes.
+ * @return {void}
  */
 function clearUserCache() {
   CacheService.getScriptCache().remove("ALL_STAFF_USERS_V1");

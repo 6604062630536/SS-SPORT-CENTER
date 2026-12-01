@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <title>สรุปการคืนบัตร | SS SPORT CENTER</title>
+    <title><?= type === "loan" ? "สรุปคำขอยืมบัตร" : "สรุปการคืนบัตร" ?> | SS SPORT CENTER</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -198,6 +198,7 @@
   <body
     data-app-url="<?= appUrl ?>"
     data-token="<?= token ?>"
+    data-type="<?= type ?>"
     data-demo-activities="<?= JSON.stringify(demoActivities) ?>"
   >
     <div class="wrap">
@@ -226,9 +227,11 @@
       <p class="lead" id="loading" hidden>กำลังโหลดข้อมูล…</p>
 
       <section id="view" hidden>
-        <div class="ok"><i></i>คืนบัตรเรียบร้อยแล้ว</div>
-        <h1>สรุปการคืนบัตร</h1>
-        <p class="lead">ตรวจสอบข้อมูลการคืนบัตรของคุณ</p>
+        <div class="ok"><i></i><?= type === "loan" ? "ส่งคำขอเรียบร้อยแล้ว" : "คืนบัตรเรียบร้อยแล้ว" ?></div>
+        <h1><?= type === "loan" ? "สรุปคำขอยืมบัตร" : "สรุปการคืนบัตร" ?></h1>
+        <p class="lead">
+          <?= type === "loan" ? "ตรวจสอบรายละเอียดคำขอของคุณด้านล่าง" : "ตรวจสอบข้อมูลการคืนบัตรของคุณ" ?>
+        </p>
 
         <div class="ticket">
           <div class="th">
@@ -244,18 +247,29 @@
         </div>
 
         <div class="panel">
-          <h2>รายละเอียดการคืนบัตร</h2>
+          <h2><?= type === "loan" ? "รายละเอียดการยืม" : "รายละเอียดการคืนบัตร" ?></h2>
+          <? if (type === "loan") { ?>
+          <p class="k">มีความประสงค์</p>
+          <p class="v">ขอยืมบัตร</p>
+          <hr />
+          <? } ?>
           <div class="detail-row">
-            <p class="k">วันที่คืนบัตร</p>
+            <p class="k"><?= type === "loan" ? "วันที่ยืมบัตร" : "วันที่คืนบัตร" ?></p>
             <p class="v" id="date"></p>
             <p class="k" style="font-size: 11px">mm/dd/yy</p>
           </div>
           <div class="detail-row">
-            <p class="k">เวลาที่คืนบัตร</p>
+            <p class="k"><?= type === "loan" ? "เวลาที่ขอยืม" : "เวลาที่คืนบัตร" ?></p>
             <p class="v" id="time"></p>
             <p class="k" style="font-size: 11px">รูปแบบ 24 ชั่วโมง (HH:mm)</p>
           </div>
         </div>
+        <? if (type === "loan") { ?>
+        <div class="panel" id="actsPanel">
+          <h2>กิจกรรมที่ท่านประสงค์ใช้บริการ</h2>
+          <div class="chips" id="acts"></div>
+        </div>
+        <? } ?>
       </section>
 
       <div class="sp"></div>
@@ -272,11 +286,11 @@
           index: "index",
         },
       };
-      var TYPE = "return";
+      var TYPE = SS.bodyAttr("data-type");
       var DEMO = {
         card: "000007",
         date: "11/24/26",
-        time: "17:00",
+        time: TYPE === "loan" ? "09:00" : "17:00",
         activities: JSON.parse(
           document.body.getAttribute("data-demo-activities") || "[]",
         ),
@@ -285,7 +299,7 @@
       var $ = SS.$;
       var APP_URL = SS.rawAppUrl;
       var API_URL = APP_URL || CONFIG.API_URL;
-      $("home").href = SS.resultPageUrl(APP_URL, CONFIG.PAGES.index);
+      $("home").href = SS.pageUrl("index", { token: SS.readToken() });
       SS.setTargetTop($("home"));
 
       function show(name, msg) {
@@ -298,7 +312,17 @@
         $("cardNo").textContent = card;
         $("date").textContent = rec.date;
         $("time").textContent = rec.time;
-
+        if (TYPE === "loan") {
+          var box = $("acts"),
+            list = rec.activities || [];
+          box.innerHTML = "";
+          list.forEach(function (a) {
+            var s = document.createElement("span");
+            s.textContent = a;
+            box.appendChild(s);
+          });
+          $("actsPanel").hidden = !list.length;
+        }
         show("view");
       }
 

@@ -4,14 +4,11 @@ function include_(filename) {
   return HtmlService.createHtmlOutputFromFile(filename).getContent();
 }
 
-function includeTemplate_(filename, vars) {
-  var template = HtmlService.createTemplateFromFile(filename);
-  Object.keys(vars || {}).forEach(function (key) {
-    template[key] = vars[key];
-  });
-  return template.evaluate().getContent();
-}
-
+/**
+ * Routes web requests to an HTML page or a JSON API response.
+ * @param {Object} e Apps Script doGet event.
+ * @return {Object} HTML or JSON output.
+ */
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (Object.prototype.hasOwnProperty.call(p, "action")) {
@@ -43,11 +40,12 @@ function doGet(e) {
     index: "index",
     request: "request-form",
     "return-request": "return-form",
-    loan: "loan-result",
-    return: "return-result",
+    loan: "result",
+    return: "result",
   };
   var page = pages[p.page] || pages.login;
   var template = HtmlService.createTemplateFromFile(page);
+  if (page === "result") template.type = p.page;
   template.appUrl = ScriptApp.getService().getUrl() || "";
   template.token = String(p.token || "").replace(/[^a-zA-Z0-9\-]/g, "");
   template.departments = CONFIG.DEPARTMENTS;

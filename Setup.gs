@@ -1,7 +1,15 @@
+/**
+ * Invalidates record caches after a form submission.
+ * @return {void}
+ */
 function onFormSubmit() {
   invalidateRecordCaches_();
 }
 
+/**
+ * Recreates the spreadsheet form-submit trigger.
+ * @return {void}
+ */
 function installTrigger() {
   ScriptApp.getProjectTriggers().forEach(function (t) {
     if (t.getHandlerFunction() === "onFormSubmit") ScriptApp.deleteTrigger(t);
@@ -13,6 +21,10 @@ function installTrigger() {
   Logger.log("ติดตั้ง trigger เรียบร้อย");
 }
 
+/**
+ * Logs the detected source-sheet columns and recent records.
+ * @return {void}
+ */
 function checkHeaders() {
   var headers = getSheet_()
     .getRange(1, 1, 1, getSheet_().getLastColumn())

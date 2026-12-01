@@ -1,3 +1,9 @@
+/**
+ * Saves the authenticated user's activity selections.
+ * @param {string} token Session token.
+ * @param {Array<string>} selections Selected activity names.
+ * @return {Object} Save result.
+ */
 function saveInterestQuiz(token, selections) {
   var user = requireUserSession_(token, false);
   if (!Array.isArray(selections) || !selections.length) {

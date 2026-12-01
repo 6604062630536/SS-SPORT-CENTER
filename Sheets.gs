@@ -1,3 +1,8 @@
+/**
+ * Stores user feedback in the feedback sheet.
+ * @param {string} feedback Feedback text.
+ * @return {Object} Save status.
+ */
 function submitFeedback(feedback) {
   var message = String(feedback || "").trim();
   if (!message) throw new Error("กรุณากรอกข้อเสนอแนะ");

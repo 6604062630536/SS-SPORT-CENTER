@@ -1,3 +1,7 @@
+/**
+ * Shared settings for the root-level Apps Script project and HTML templates.
+ * Edit options here; use clasp with rootDir "." (see README.md for setup).
+ */
 var CONFIG = {
   TOTAL_CARDS: 5, // จำนวนบัตรทั้งหมด
   CARD_DIGITS: 6, // แสดงเลขบัตรกี่หลัก (เติม 0 ข้างหน้า) เช่น 000007

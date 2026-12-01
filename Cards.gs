@@ -49,10 +49,18 @@ function slotState_(cardRecs, slot, dateIso, now) {
   return "free";
 }
 
+/**
+ * Returns cached aggregate card counts.
+ * @return {Object} Card statistics.
+ */
 function getStats() {
   return cached_("stats", getStats_);
 }
 
+/**
+ * Returns current card and time-slot statuses.
+ * @return {Object} Card statuses and summary counts.
+ */
 function getCardStatuses() {
   var latest = getLatestRecords_();
   var recent = getRecentRecords_();
@@ -98,6 +106,11 @@ function getCardStatuses() {
   };
 }
 
+/**
+ * Returns card statuses for an authenticated session.
+ * @param {string} sessionToken Session token.
+ * @return {Object} Session, quiz, and card status data.
+ */
 function getCardStatusesForSession(sessionToken) {
   var user = getUserSession_(sessionToken);
   if (!user) return { ok: false, quizCompleted: false };
@@ -120,6 +133,11 @@ function getCardStatusesForSession(sessionToken) {
   };
 }
 
+/**
+ * Returns cards the authenticated user can return.
+ * @param {string} sessionToken Session token.
+ * @return {Object} Returnable cards and session status.
+ */
 function getReturnableCardsForSession(sessionToken) {
   var user = getUserSession_(sessionToken);
   if (!user) return { ok: false, quizCompleted: false };
@@ -134,6 +152,11 @@ function getReturnableCardsForSession(sessionToken) {
   };
 }
 
+/**
+ * Returns the authenticated user's loan and return history.
+ * @param {string} sessionToken Session token.
+ * @return {Object} Booking history and session status.
+ */
 function getBookingHistoryForSession(sessionToken) {
   var user = getUserSession_(sessionToken);
   if (!user) return { ok: false, quizCompleted: false, records: [] };
@@ -182,6 +205,11 @@ function getReturnableCards_(email) {
   return cards;
 }
 
+/**
+ * Looks up the latest record for a card.
+ * @param {string} card Card number.
+ * @return {Object} Lookup result.
+ */
 function lookupCard(card) {
   return lookup_(card);
 }

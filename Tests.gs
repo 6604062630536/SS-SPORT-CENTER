@@ -21,6 +21,10 @@ function assertThrows_(fn, message, label) {
   throw new Error("FAIL " + label + ": expected error " + message);
 }
 
+/**
+ * Runs pure-function regression tests and logs the result.
+ * @return {void}
+ */
 function runAllTests() {
   assertEqual_(cardKey_("000007"), "7", "cardKey_ strips leading zeros");
   assertEqual_(cardLabel_("7"), "000007", "cardLabel_ pads to 6 digits");
