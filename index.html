@@ -786,7 +786,7 @@
       <div id="app-content" hidden>
         <header>
           <img
-            src="https://drive.google.com/uc?export=view&amp;id=PASTE_LOGO_FILE_ID"
+            data-drive-image="logo"
             alt="MU Sports Complex"
           />
           <p>
@@ -916,13 +916,13 @@
         <h2>ข่าวสารและประชาสัมพันธ์</h2>
         <div class="car" id="car">
           <img
-            src="https://drive.google.com/uc?export=view&amp;id=PASTE_NEWS_HOURS_FILE_ID"
+            data-drive-image="newsHours"
             alt="เวลาเปิดให้บริการอาคารและสนามกีฬา"
             loading="lazy"
             decoding="async"
           />
           <img
-            src="https://drive.google.com/uc?export=view&amp;id=PASTE_NEWS_MARATHON_FILE_ID"
+            data-drive-image="newsMarathon"
             alt="กำหนดการ MUSS Mini Marathon ครั้งที่ 11"
             loading="lazy"
             decoding="async"
@@ -1393,5 +1393,6 @@
         goToLogin();
       }
     </script>
+    <?!= include_('Image') ?>
   </body>
 </html>

@@ -1,0 +1,20 @@
+<script>
+  (function () {
+    var imageUrls = {
+      newsMarathon:
+        "https://drive.google.com/thumbnail?id=1fsob28gqvo00pYCXImq_bFaJ6mAxKH04&sz=w800",
+      newsHours:
+        "https://drive.google.com/thumbnail?id=1RpT1QrGOc4JF4sZlcRuTg_Y_nctu9ASs&sz=w800",
+      logo: "https://drive.google.com/thumbnail?id=1hmWseUFvgsdeE7U017ZE8pmfO7ottM5x&sz=w800",
+    };
+
+    document
+      .querySelectorAll("img[data-drive-image]")
+      .forEach(function (image) {
+        var key = image.getAttribute("data-drive-image");
+        if (Object.prototype.hasOwnProperty.call(imageUrls, key)) {
+          image.src = imageUrls[key];
+        }
+      });
+  })();
+</script>
