@@ -98,6 +98,7 @@ function saveLoanRequest(data, sessionToken) {
   if (!/^\d{6}$/.test(card)) throw new Error("กรุณาเลือกเลขบัตรสมาชิก");
 
   var now = nowInfo_();
+  assertBookingOpen_(now);
   validateDateNotPast_(loanDate, CONFIG.TIME_ZONE, now.date);
   var timeParts = loanTime.split(":");
   var hour = Number(timeParts[0]);
@@ -113,6 +114,7 @@ function saveLoanRequest(data, sessionToken) {
   lock.waitLock(10000);
   try {
     var currentNow = nowInfo_();
+    assertBookingOpen_(currentNow);
     if (loanDate !== currentNow.date) {
       throw new Error("วันที่ยืมบัตรต้องเป็นวันปัจจุบัน");
     }
@@ -191,6 +193,7 @@ function saveReturnRequest(data, sessionToken) {
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
+    assertBookingOpen_(nowInfo_());
     var key = cardKey_(card);
     var latest = null;
     readRecords_().forEach(function (record) {

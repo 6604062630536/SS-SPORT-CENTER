@@ -377,6 +377,13 @@
           </div>
           <p class="helper">กรณีขอคืนบัตร กรุณากรอกข้อมูลด้านล่าง</p>
         </section>
+        <p
+          class="helper"
+          id="booking-hours-status"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></p>
 
         <section class="card" aria-labelledby="user-title">
           <h2 id="user-title">02&nbsp; ข้อมูลผู้ใช้</h2>
@@ -567,6 +574,7 @@
         var sessionToken = SS.readToken();
         var tokenParams =
           appUrl && sessionToken ? { token: sessionToken } : null;
+        var bookingAvailability = null;
         var homeUrl = SS.pageUrl("index", tokenParams);
         $("home-link").href = homeUrl;
         $("back-link").href = homeUrl;
@@ -604,6 +612,24 @@
         );
         form.hidden = true;
 
+        function renderBookingAvailability(availability) {
+          bookingAvailability = availability || null;
+          var status = $("booking-hours-status");
+          if (!bookingAvailability) {
+            status.hidden = true;
+            status.textContent = "";
+            return;
+          }
+          status.hidden = false;
+          status.textContent = bookingAvailability.open
+            ? "ขณะนี้เปิดรับคำขอ เวลา " +
+              bookingAvailability.openTime +
+              "–" +
+              bookingAvailability.closeTime +
+              " น."
+            : "ขณะนี้ปิดรับคำขอ " + bookingAvailability.schedule;
+        }
+
         function loadBorrowedCards(result) {
           var select = $("card");
           var helper = $("card-helper");
@@ -615,6 +641,7 @@
             helper.textContent = "โหลดสถานะบัตรไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
             return;
           }
+          renderBookingAvailability(result.bookingAvailability);
           select.replaceChildren(new Option("เลือกเลขบัตรสมาชิก", ""));
           result.returnableCards.forEach(function (card) {
             select.appendChild(new Option(card, card));
@@ -735,10 +762,7 @@
         $("department").addEventListener("input", function () {
           this.setCustomValidity("");
         });
-        $("review-button").addEventListener("click", function () {
-          validateDepartment();
-          if (!form.reportValidity()) return;
-          var values = formData();
+        function showReview(values) {
           $("form-error").hidden = true;
           $("review-list").replaceChildren();
           addReviewRow("ชื่อ-สกุล", values.prefix + values.name);
@@ -751,6 +775,53 @@
           $("step-fill").classList.remove("active");
           $("step-review").classList.add("active");
           window.scrollTo(0, 0);
+        }
+        $("review-button").addEventListener("click", function () {
+          validateDepartment();
+          if (!form.reportValidity()) return;
+          var values = formData();
+          var button = $("review-button");
+          var error = $("form-error");
+          error.hidden = true;
+          if (
+            !sessionToken ||
+            typeof google === "undefined" ||
+            !google.script ||
+            !google.script.run
+          ) {
+            error.textContent =
+              "ไม่สามารถตรวจสอบเวลารับคำขอได้ กรุณาเปิดแบบฟอร์มผ่านเว็บไซต์ SS SPORT CENTER";
+            error.hidden = false;
+            return;
+          }
+          button.disabled = true;
+          button.textContent = "กำลังตรวจสอบเวลา...";
+          google.script.run
+            .withSuccessHandler(function (result) {
+              button.disabled = false;
+              button.textContent = "ตรวจสอบข้อมูล";
+              if (!result || !result.ok || !result.bookingAvailability) {
+                error.textContent =
+                  "ตรวจสอบเวลารับคำขอไม่สำเร็จ กรุณาลองใหม่";
+                error.hidden = false;
+                return;
+              }
+              renderBookingAvailability(result.bookingAvailability);
+              if (!bookingAvailability.open) {
+                error.textContent = $("booking-hours-status").textContent;
+                error.hidden = false;
+                return;
+              }
+              showReview(values);
+            })
+            .withFailureHandler(function () {
+              button.disabled = false;
+              button.textContent = "ตรวจสอบข้อมูล";
+              error.textContent =
+                "ตรวจสอบเวลารับคำขอไม่สำเร็จ กรุณาลองใหม่";
+              error.hidden = false;
+            })
+            .getReturnableCardsForSession(sessionToken);
         });
         $("edit-button").addEventListener("click", function () {
           $("review-panel").hidden = true;

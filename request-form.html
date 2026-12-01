@@ -471,6 +471,13 @@
           </div>
           <p class="helper">กรณีขอยืมบัตร กรุณากรอกข้อมูลด้านล่าง</p>
         </section>
+        <p
+          class="helper"
+          id="booking-hours-status"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></p>
 
         <section class="form-card" aria-labelledby="user-title">
           <h2 id="user-title">02&nbsp; ข้อมูลผู้ใช้</h2>
@@ -601,13 +608,6 @@
                   name="employeeType"
                   value="ลูกจ้างเงินรายได้"
                 />ลูกจ้างเงินรายได้</label
-              >
-              <label class="option"
-                ><input
-                  type="radio"
-                  name="employeeType"
-                  value="อื่นๆ"
-                />อื่นๆ</label
               >
             </div>
           </fieldset>
@@ -863,6 +863,7 @@
             "เลือกไว้: " + SLOT_LIMITS[requestedSlot].text;
         }
         var sessionToken = SS.readToken();
+        var bookingAvailability = null;
         var tokenParams =
           appUrl && sessionToken ? { token: sessionToken } : null;
         var homeUrl = SS.pageUrl("index", tokenParams);
@@ -879,6 +880,24 @@
         form.hidden = true;
 
         var cardStatuses = [];
+
+        function renderBookingAvailability(availability) {
+          bookingAvailability = availability || null;
+          var status = $("booking-hours-status");
+          if (!bookingAvailability) {
+            status.hidden = true;
+            status.textContent = "";
+            return;
+          }
+          status.hidden = false;
+          status.textContent = bookingAvailability.open
+            ? "ขณะนี้เปิดรับคำขอ เวลา " +
+              bookingAvailability.openTime +
+              "–" +
+              bookingAvailability.closeTime +
+              " น."
+            : "ขณะนี้ปิดรับคำขอ " + bookingAvailability.schedule;
+        }
 
         function defaultLoanTime(serverTime, slot) {
           if (!/^\d{2}:\d{2}$/.test(serverTime || "")) return "";
@@ -980,6 +999,7 @@
               "โหลดข้อมูลผู้ใช้หรือวันและเวลาไม่สำเร็จ กรุณาโหลดหน้าใหม่";
             return;
           }
+          renderBookingAvailability(result.bookingAvailability);
           todayValue = result.date;
           $("loan-date").min = todayValue;
           $("loan-date").max = todayValue;
@@ -1145,6 +1165,14 @@
               ) {
                 $("form-error").textContent =
                   "โหลดสถานะบัตรไม่สำเร็จ กรุณาลองใหม่";
+                $("form-error").hidden = false;
+                return;
+              }
+              renderBookingAvailability(result.bookingAvailability);
+              if (!bookingAvailability || !bookingAvailability.open) {
+                $("form-error").textContent =
+                  $("booking-hours-status").textContent ||
+                  "ขณะนี้ปิดรับคำขอ กรุณาลองใหม่ในเวลาทำการ";
                 $("form-error").hidden = false;
                 return;
               }

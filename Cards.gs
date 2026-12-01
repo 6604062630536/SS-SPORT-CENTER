@@ -8,7 +8,12 @@ function slotOf_(minutes) {
 
 function nowInfo_() {
   var tz = CONFIG.TIME_ZONE;
-  var formatted = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd HH:mm");
+  var currentDate = new Date();
+  var formatted = Utilities.formatDate(
+    currentDate,
+    tz,
+    "yyyy-MM-dd HH:mm",
+  );
   var parts = formatted.split(" ");
   var timeParts = parts[1].split(":");
   return {
@@ -16,7 +21,38 @@ function nowInfo_() {
     time: parts[1],
     timezone: tz,
     minutes: Number(timeParts[0]) * 60 + Number(timeParts[1]),
+    weekday: Number(Utilities.formatDate(currentDate, tz, "u")),
   };
+}
+
+function bookingAvailability_(now) {
+  var isWeekday = now.weekday >= 1 && now.weekday <= 5;
+  var hours = isWeekday ? BOOKING_HOURS.weekday : BOOKING_HOURS.weekend;
+  return {
+    open: now.minutes >= hours.start && now.minutes < hours.end,
+    openTime: formatMinutes_(hours.start),
+    closeTime: formatMinutes_(hours.end),
+    schedule:
+      "จันทร์–ศุกร์ 05:30–21:00 น. และเสาร์–อาทิตย์ 07:30–21:00 น.",
+  };
+}
+
+function assertBookingOpen_(now) {
+  var availability = bookingAvailability_(now);
+  if (!availability.open)
+    throw new Error("ขณะนี้ปิดรับคำขอ " + availability.schedule);
+}
+
+function formatMinutes_(minutes) {
+  var hour = Math.floor(minutes / 60);
+  var minute = minutes % 60;
+  return (
+    (hour < 10 ? "0" : "") +
+    hour +
+    ":" +
+    (minute < 10 ? "0" : "") +
+    minute
+  );
 }
 
 function slotState_(cardRecs, slot, dateIso, now) {
@@ -123,6 +159,7 @@ function getCardStatusesForSession(sessionToken) {
     ok: true,
     quizCompleted: true,
     profile: profileForSession_(user),
+    bookingAvailability: bookingAvailability_(nowInfo_()),
     date: statuses.date,
     time: statuses.time,
     timezone: statuses.timezone,
@@ -149,6 +186,7 @@ function getReturnableCardsForSession(sessionToken) {
     quizCompleted: true,
     profile: profileForSession_(user),
     returnableCards: getReturnableCards_(user.email),
+    bookingAvailability: bookingAvailability_(nowInfo_()),
   };
 }
 

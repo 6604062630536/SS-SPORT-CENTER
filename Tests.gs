@@ -33,6 +33,148 @@ function runAllTests() {
   assertEqual_(slotOf_(600), "", "slotOf_ gap between slots");
   assertEqual_(slotOf_(1200), "afternoon", "slotOf_ afternoon end");
 
+  assertEqual_(
+    bookingAvailability_({ weekday: 1, minutes: 329 }).open,
+    false,
+    "weekday before opening",
+  );
+  assertEqual_(
+    bookingAvailability_({ weekday: 1, minutes: 330 }).open,
+    true,
+    "weekday opens at 05:30",
+  );
+  assertEqual_(
+    bookingAvailability_({ weekday: 5, minutes: 1259 }).open,
+    true,
+    "weekday before closing",
+  );
+  assertEqual_(
+    bookingAvailability_({ weekday: 5, minutes: 1260 }).open,
+    false,
+    "weekday closes at 21:00",
+  );
+  assertEqual_(
+    bookingAvailability_({ weekday: 6, minutes: 449 }).open,
+    false,
+    "weekend before opening",
+  );
+  assertEqual_(
+    bookingAvailability_({ weekday: 7, minutes: 450 }).open,
+    true,
+    "weekend opens at 07:30",
+  );
+  assertEqual_(
+    bookingAvailability_({ weekday: 6, minutes: 1259 }).open,
+    true,
+    "weekend before closing",
+  );
+  assertEqual_(
+    bookingAvailability_({ weekday: 7, minutes: 1260 }).open,
+    false,
+    "weekend closes at 21:00",
+  );
+  assertThrows_(
+    function () {
+      assertBookingOpen_({ weekday: 1, minutes: 329 });
+    },
+    "ขณะนี้ปิดรับคำขอ จันทร์–ศุกร์ 05:30–21:00 น. และเสาร์–อาทิตย์ 07:30–21:00 น.",
+    "booking rejected outside opening hours",
+  );
+  assertEqual_(
+    profileFromDirectory_({
+      prefixTh: "น.ส.",
+      fullNameTh: "ทดสอบ ระบบ",
+      department: CONFIG.DEPARTMENTS[0],
+      staffGroup: "ข้าราชการ",
+    }),
+    {
+      prefix: "นางสาว",
+      name: "ทดสอบ ระบบ",
+      department: CONFIG.DEPARTMENTS[0],
+      employeeType: "ข้าราชการ",
+    },
+    "directory profile autofill",
+  );
+  assertEqual_(
+    directoryUsersFromRows_([
+      [
+        "คำนำหน้าชื่อ",
+        "ชื่อ",
+        "นามสกุล",
+        "กลุ่มบุคลากร",
+        "อีเมล",
+        "คำนำหน้าภาษาอังกฤษ",
+        "ชื่อภาษาอังกฤษ",
+        "นามสกุลอังกฤษ",
+        "ภาควิชา",
+        "งาน",
+      ],
+      [
+        "น.ส.",
+        "ทดสอบ",
+        "ระบบ",
+        "ข้าราชการ",
+        "test@example.com",
+        "Ms.",
+        "Test",
+        "System",
+        CONFIG.DEPARTMENTS[0],
+        "",
+      ],
+    ]),
+    [
+      {
+        prefixTh: "น.ส.",
+        fullNameTh: "ทดสอบ ระบบ",
+        staffGroup: "ข้าราชการ",
+        department: CONFIG.DEPARTMENTS[0],
+        unit: "",
+        email: "test@example.com",
+      },
+    ],
+    "directory fields mapped by header",
+  );
+  assertEqual_(
+    profileFromDirectory_({
+      prefixTh: "นาย",
+      fullNameTh: "ทดสอบ",
+      department: "ภาควิชาวิศวกรรมคอมพิวเตอร์",
+      staffGroup: "ข้าราชการ",
+    }).department,
+    CONFIG.DEPARTMENTS[0],
+    "directory department prefix normalized",
+  );
+  assertEqual_(
+    profileFromDirectory_({
+      department: "กลุ่มสาขาวิชาโลจิสติกส์& ระบบขนส่งทางราง",
+    }).department,
+    CONFIG.DEPARTMENTS[8],
+    "directory abbreviated study group normalized",
+  );
+  assertEqual_(
+    profileFromDirectory_({
+      department: "สำนักงานคณบดี",
+      unit: "งานทรัพยากรบุคคล",
+    }).department,
+    CONFIG.DEPARTMENTS.filter(function (option) {
+      return option === "สำนักงานคณบดี : งานทรัพยากรบุคคล";
+    })[0],
+    "directory department and job combined",
+  );
+  assertEqual_(
+    profileFromDirectory_({
+      department: "สำนักงานวิจัย นวัตกรรม และบริการวิชาการ",
+      unit: "งานบริหารการวิจัยและบริการวิชาการ",
+    }).department,
+    "สำนักงานวิจัย นวัตกรรม และบริการวิชาการ : งานบริหารการวิจัยและบริการวิชาการ",
+    "directory research office alias retained",
+  );
+  assertEqual_(
+    EMPLOYEE_TYPES.indexOf("อื่นๆ"),
+    -1,
+    "other employee type removed",
+  );
+
   var now = { date: "2026-12-01", minutes: 480 };
   var morningLoan = [
     { type: "loan", dateIso: "2026-12-01", minutes: 400 },

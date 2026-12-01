@@ -93,10 +93,36 @@ function profileFromDirectory_(user) {
   var candidates = [];
   if (department && unit) candidates.push(department + " : " + unit);
   if (department) candidates.push(department);
+  if (department.indexOf("ภาควิชา") === 0) {
+    candidates.push("ภาควิชา : " + department.slice("ภาควิชา".length).trim());
+  }
+  if (department.indexOf("กลุ่มสาขาวิชา") === 0) {
+    var groupName = department
+      .slice("กลุ่มสาขาวิชา".length)
+      .trim()
+      .replace(/&\s*/g, "และ");
+    if (/ระบบฯ$/.test(groupName)) {
+      groupName = groupName.replace(/ระบบฯ$/, "ระบบสารสนเทศ");
+    }
+    candidates.push("กลุ่มสาขาวิชา : " + groupName);
+  }
   if (unit) candidates.push(unit);
-  var validDepartment = candidates.filter(function (candidate) {
-    return CONFIG.DEPARTMENTS.indexOf(candidate) !== -1;
-  })[0];
+  var validDepartment = candidates
+    .map(function (candidate) {
+      return CONFIG.DEPARTMENTS.filter(function (option) {
+        return normalizeDepartment_(candidate) === normalizeDepartment_(option);
+      })[0];
+    })
+    .filter(function (option) {
+      return Boolean(option);
+    })[0];
+  if (!validDepartment && department) {
+    var departmentName = normalizeDepartment_(department);
+    var matches = CONFIG.DEPARTMENTS.filter(function (option) {
+      return normalizeDepartment_(option).split(":").pop() === departmentName;
+    });
+    if (matches.length === 1) validDepartment = matches[0];
+  }
   var normalizedEmployeeType = employeeType.replace(/\s+/g, "");
   var matchedEmployeeType = EMPLOYEE_TYPES.filter(function (type) {
     return type.replace(/\s+/g, "") === normalizedEmployeeType;
@@ -109,6 +135,13 @@ function profileFromDirectory_(user) {
   };
 }
 
+function normalizeDepartment_(value) {
+  return String(value || "")
+    .trim()
+    .replace(/\s*:\s*/g, ":")
+    .replace(/\s+/g, " ");
+}
+
 function normalizePrefix_(value) {
   var prefix = String(value || "").trim();
   if (/^(น\.ส\.?|ms\.?|miss)$/i.test(prefix)) return "นางสาว";
@@ -117,9 +150,59 @@ function normalizePrefix_(value) {
   return ["นาย", "นางสาว", "นาง"].indexOf(prefix) !== -1 ? prefix : "";
 }
 
+function directoryUsersFromRows_(rows) {
+  if (!rows.length) return [];
+  var headers = rows[0].map(function (header) {
+    return String(header || "")
+      .trim()
+      .replace(/\s+/g, "")
+      .toLowerCase();
+  });
+  function columnIndex(names) {
+    var accepted = names.map(function (name) {
+      return name.replace(/\s+/g, "").toLowerCase();
+    });
+    return headers.findIndex(function (header) {
+      return accepted.indexOf(header) !== -1;
+    });
+  }
+  var columns = {
+    prefix: columnIndex(["คำนำหน้าชื่อ", "คำนำหน้า"]),
+    firstName: columnIndex(["ชื่อ"]),
+    lastName: columnIndex(["นามสกุล"]),
+    staffGroup: columnIndex(["กลุ่มบุคลากร"]),
+    email: columnIndex(["อีเมล", "อีเมลผู้ใช้", "Email", "Email Address"]),
+    department: columnIndex(["ภาควิชา"]),
+    unit: columnIndex(["งาน"]),
+  };
+  if (columns.email === -1) {
+    throw new Error('ไม่พบคอลัมน์ "อีเมล" ในรายชื่อบุคลากร');
+  }
+
+  return rows
+    .slice(1)
+    .filter(function (row) {
+      return row[columns.email] && row[columns.email].trim() !== "";
+    })
+    .map(function (row) {
+      return {
+        prefixTh: columns.prefix === -1 ? "" : row[columns.prefix],
+        fullNameTh:
+          (columns.firstName === -1 ? "" : row[columns.firstName]) +
+          (columns.lastName === -1 || !row[columns.lastName]
+            ? ""
+            : " " + row[columns.lastName]),
+        staffGroup: columns.staffGroup === -1 ? "" : row[columns.staffGroup],
+        department: columns.department === -1 ? "" : row[columns.department],
+        unit: columns.unit === -1 ? "" : row[columns.unit],
+        email: row[columns.email].trim(),
+      };
+    });
+}
+
 function getCachedUsers_() {
   const cache = CacheService.getScriptCache();
-  const cacheKey = "ALL_STAFF_USERS_V3";
+  const cacheKey = "ALL_STAFF_USERS_V4";
   const cachedData = cache.get(cacheKey);
 
   if (cachedData) {
@@ -135,15 +218,9 @@ function getCachedUsers_() {
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return []; // ไม่มีข้อมูล (มีแต่หัวตาราง)
 
-  // ดึงข้อมูลตั้งแต่แถวที่ 2 ถึงแถวสุดท้าย จำนวน 10 คอลัมน์ (A-J)
-  const data = sheet.getRange(2, 1, lastRow - 1, 10).getValues();
-
-  const userList = data
-    .filter((row) => row[4] && row[4].toString().trim() !== "") // กรองเฉพาะแถวที่มีอีเมล
-    .map((row) => ({
-      fullNameTh: `${row[1] || ""} ${row[2] || ""}`.trim(),
-      email: row[4].toString().trim(),
-    }));
+  const lastColumn = sheet.getLastColumn();
+  const rows = sheet.getRange(1, 1, lastRow, lastColumn).getDisplayValues();
+  const userList = directoryUsersFromRows_(rows);
 
   // บันทึกลง Cache เป็นเวลา 3600 วินาที (1 ชั่วโมง)
   try {
@@ -167,5 +244,6 @@ function clearUserCache() {
   CacheService.getScriptCache().remove("ALL_STAFF_USERS_V1");
   CacheService.getScriptCache().remove("ALL_STAFF_USERS_V2");
   CacheService.getScriptCache().remove("ALL_STAFF_USERS_V3");
+  CacheService.getScriptCache().remove("ALL_STAFF_USERS_V4");
   Logger.log("ล้าง Cache รายชื่อเรียบร้อยแล้ว");
 }

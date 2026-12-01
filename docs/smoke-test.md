@@ -21,6 +21,9 @@ Run these checks against the separate test deployment on a real iOS device
 | 14 | Leave the index open for over one minute, then switch to another app/tab | The table refreshes while visible and does not poll while in the background | [ ] | [ ] |
 | 15 | Open `?action=stats` and `?action=cards` | Each returns JSON in the existing format | [ ] | [ ] |
 | 16 | Open the app in the LINE in-app browser | The page renders and is not blank | [ ] | [ ] |
+| 17 | Open either request form during weekday/weekend opening hours, then try again outside those hours | Both forms show current booking availability; review/submit is rejected outside the configured hours | [ ] | [ ] |
+| 18 | Log in with a directory row containing prefix, department, and staff group | Matching prefix, department, and employee type are prefilled on the loan form | [ ] | [ ] |
+| 19 | Inspect employee-type choices | “อื่นๆ” is not offered | [ ] | [ ] |
 
 ## Test record
 
