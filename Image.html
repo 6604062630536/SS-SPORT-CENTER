@@ -66,17 +66,21 @@
       var slide = document.createElement("button");
       slide.type = "button";
       slide.className = "car-slide";
-      slide.setAttribute("aria-label", "ขยายภาพข่าว " + (index + 1));
+      SSLanguage.setAttribute(
+        slide,
+        "aria-label",
+        "ขยายภาพข่าว " + (index + 1),
+      );
 
       var image = document.createElement("img");
       image.src = thumbnailUrl(item.id, 1200);
-      image.alt = item.description;
+      SSLanguage.setAttribute(image, "alt", item.description);
       image.loading = index === 0 ? "eager" : "lazy";
       image.decoding = "async";
       slide.appendChild(image);
       slide.addEventListener("click", function () {
         viewerImage.src = image.src;
-        viewerImage.alt = image.alt;
+        SSLanguage.setAttribute(viewerImage, "alt", item.description);
         viewer.showModal();
       });
       carousel.appendChild(slide);
@@ -84,7 +88,11 @@
 
       var dot = document.createElement("button");
       dot.type = "button";
-      dot.setAttribute("aria-label", "แสดงภาพข่าว " + (index + 1));
+      SSLanguage.setAttribute(
+        dot,
+        "aria-label",
+        "แสดงภาพข่าว " + (index + 1),
+      );
       dot.addEventListener("click", function () {
         goToSlide(index);
       });

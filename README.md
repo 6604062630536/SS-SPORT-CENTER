@@ -19,12 +19,17 @@
 | `login.html`, `index.html`, `request-form.html`, `return-form.html` | หน้าหลักและฟอร์ม |
 | `result.html` | หน้าสรุปผลที่ใช้กับ `?page=loan` และ `?page=return` |
 | `css-base.html`, `js-common.html` | CSS และ JavaScript ที่ใช้ร่วมกัน |
+| `Language.html` | คำแปลและปุ่มเปลี่ยนภาษาในหน้า Login และ Index |
 | `Image.html` | URL รูปจาก Google Drive ที่ใช้ในหน้าเว็บ |
 | `docs/smoke-test.md` | checklist ทดสอบผ่าน test deployment |
 
 ## รูปภาพจาก Google Drive
 
 ตั้งสิทธิ์ไฟล์รูปเป็น Anyone with the link — Viewer หากเปลี่ยนโลโก้ ให้แก้ `logoId` ใน `Image.html` หากเพิ่มหรือลบรูปข่าว ให้แก้รายการ `newsImages` ในไฟล์เดียวกัน โดยคัดลอกรายการเดิมแล้วเปลี่ยน Drive file ID กับคำอธิบายรูป ระบบจะแสดงรูปข่าวเป็น Carousel วนทุก 5 วินาที และแตะรูปเพื่อดูแบบเต็มหน้าจอได้
+
+## ภาษาในหน้า Login และ Index
+
+ปุ่ม EN/TH สลับข้อความทั้งสองหน้า และจำภาษาที่เลือกไว้ในเบราว์เซอร์ระหว่างการเข้าใช้งาน; แก้หรือเพิ่มคำแปลได้ใน `Language.html` ส่วนหน้าฟอร์มยืมและคืนยังใช้ภาษาไทย
 
 ## ตั้งค่าและ deploy ด้วย clasp
 

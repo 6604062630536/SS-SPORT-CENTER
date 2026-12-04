@@ -1,0 +1,219 @@
+<script>
+  var SSLanguage = (function () {
+    var translations = {
+      "เข้าสู่ระบบ": "Sign in",
+      "เข้าสู่ระบบ | SS SPORT CENTER": "Sign in | SS SPORT CENTER",
+      "ระบบยืมบัตร": "Card Borrowing System",
+      "สำหรับบุคลากรคณะวิศวกรรมศาสตร์": "For Faculty of Engineering staff",
+      "สำหรับบุคคลากรคณะวิศวะกรรมศาสตร์": "For Faculty of Engineering staff",
+      "กรอกอีเมลเพื่อใช้งานระบบยืม–คืนบัตร":
+        "Enter your email to use the card borrowing and return system.",
+      "อีเมล (Email)": "Email address",
+      "กรุณากรอกอีเมลให้ครบถ้วน": "Please enter your email address.",
+      "ตรวจสอบเซสชันไม่สำเร็จ กรุณากรอกข้อมูลเพื่อเข้าสู่ระบบ":
+        "Could not verify your session. Please enter your information to sign in.",
+      "กรุณาเปิดระบบผ่านเว็บไซต์ SS SPORT CENTER":
+        "Please open SS SPORT CENTER to use this system.",
+      "กำลังตรวจสอบ...": "Checking...",
+      "กำลังตรวจสอบข้อมูล...": "Checking your information...",
+      "กรุณากรอกอีเมลให้ถูกต้อง": "Please enter a valid email address.",
+      "ไม่พบอีเมลนี้ในรายชื่อบุคลากร":
+        "This email address was not found in the staff directory.",
+      "เข้าสู่ระบบไม่สำเร็จ": "Sign-in failed.",
+      "เชื่อมต่อระบบไม่สำเร็จ กรุณาลองใหม่":
+        "Could not connect to the system. Please try again.",
+      "ยืมบัตรเข้าใช้บริการ": "Borrow an Access Card",
+      "ยืมบัตรเข้าใช้บริการ | SS SPORT CENTER":
+        "Borrow an Access Card | SS SPORT CENTER",
+      "กิจกรรมที่สนใจวันนี้": "Activities of Interest Today",
+      "เลือกกิจกรรมที่สนใจได้มากกว่า 1 รายการ คำตอบใช้เก็บสถิติของศูนย์":
+        "Select one or more activities. Your answers help the center understand user interests.",
+      "กิจกรรมที่สนใจวันนี้ (เลือกได้หลายรายการ)":
+        "Activities of Interest Today (select all that apply)",
+      "บันทึกคำตอบและเข้าสู่ระบบ": "Save and Continue",
+      "กรุณาเลือกกิจกรรมอย่างน้อย 1 รายการ":
+        "Please select at least one activity.",
+      "กำลังโหลด...": "Loading...",
+      "ประวัติ": "History",
+      "ประวัติการจอง": "Booking History",
+      "ปิดประวัติ": "Close history",
+      "กำลังโหลดประวัติ...": "Loading history...",
+      "สถานะบัตร": "Card Status",
+      "กำลังโหลด": "Loading",
+      "จำนวนบัตรว่าง": "Available cards",
+      "ยืม / คืนบัตร": "Borrow / Return Card",
+      "กำลังโหลดสถานะบัตร...": "Loading card status...",
+      "เวลาทำการศูนย์ออกกำลังกาย": "Sports Center Opening Hours",
+      "จันทร์-ศุกร์": "Monday–Friday",
+      "6.00-20.00 น.": "06:00–20:00",
+      "เสาร์, อาทิตย์ และ": "Saturday, Sunday and",
+      "วันหยุดนักขัตฤกษ์": "public holidays",
+      "8.00-20.00 น.": "08:00–20:00",
+      "เวลายืม–คืนบัตร": "Card Borrowing and Return Hours",
+      "รอบเช้า": "Morning",
+      "ยืมบัตร 06.00 - 09.00 น.": "Borrow cards 06:00–09:00",
+      "คืนบัตรภายในเวลา 09.30 น.": "Return cards by 09:30",
+      "รอบบ่าย": "Afternoon",
+      "ยืมบัตร 12.00 - 20.00 น.": "Borrow cards 12:00–20:00",
+      "คืนบัตรภายในเวลา 20.30 น.": "Return cards by 20:30",
+      "ยกเว้นรอบเช้าวันหยุด": "Except for morning loans on weekends",
+      "คืนบัตรได้ภายในเวลา 11.30 น.": "Return cards by 11:30",
+      "ข่าวสารและประชาสัมพันธ์": "News and Announcements",
+      "ภาพข่าวสาร": "News image",
+      "ปิดภาพ": "Close image",
+      "เวลาเปิดให้บริการอาคารและสนามกีฬา":
+        "Building and sports facilities opening hours",
+      "กำหนดการ MUSS Mini Marathon ครั้งที่ 11":
+        "MUSS Mini Marathon 11 schedule",
+      "ตารางกิจกรรม SS SPORT CENTER": "SS SPORT CENTER activity schedule",
+      "ติดต่อสอบถามเพิ่มเติมได้ที่": "For further information, contact:",
+      "โทรศัพท์": "Phone",
+      "ติดต่อสอบถามเพิ่มเติม": "Contact Information",
+      "028892138 ต่อ 6076 (พิ้งค์ HR)":
+        "028892138 ext. 6076 (Pink, Human Resources)",
+      "ปิด": "Close",
+      "ส่งข้อเสนอแนะ": "Send Feedback",
+      "ข้อเสนอแนะ": "Feedback",
+      "โปรดอย่าระบุชื่อ อีเมล เบอร์โทร หรือข้อมูลส่วนตัว":
+        "Please do not include your name, email, phone number, or other personal information.",
+      "ข้อความข้อเสนอแนะ": "Your feedback",
+      "ยกเลิก": "Cancel",
+      "กรุณากรอกข้อเสนอแนะ": "Please enter your feedback.",
+      "ส่งข้อเสนอแนะไม่ได้ กรุณาเปิดระบบผ่านเว็บไซต์ SS SPORT CENTER":
+        "Feedback cannot be submitted. Please open SS SPORT CENTER to use this system.",
+      "ระบบยังไม่ได้อัปเดตเวอร์ชันล่าสุด กรุณาแจ้งผู้ดูแลระบบ":
+        "The system has not been updated to the latest version. Please contact the administrator.",
+      "กำลังส่ง...": "Submitting...",
+      "บันทึกข้อเสนอแนะไม่สำเร็จ กรุณาลองใหม่":
+        "Could not save your feedback. Please try again.",
+      "บันทึกคำตอบไม่สำเร็จ กรุณาลองใหม่":
+        "Could not save your answers. Please try again.",
+      "ขอบคุณสำหรับข้อเสนอแนะ": "Thank you for your feedback.",
+      "เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง":
+        "Your session has expired. Please sign in again.",
+      "กรุณาบันทึกข้อมูลเริ่มต้นก่อนดูประวัติ":
+        "Please save your initial information before viewing your history.",
+      "ยังไม่มีประวัติการยืมหรือคืนบัตร":
+        "There is no borrowing or return history yet.",
+      "คืนบัตร": "Return",
+      "ยืมบัตร": "Borrow",
+      "ไม่ระบุบัตร": "Card not specified",
+      "โหลดประวัติไม่สำเร็จ กรุณาลองใหม่อีกครั้ง":
+        "Could not load history. Please try again.",
+      "โหลดข้อมูลไม่ได้": "Data unavailable",
+      "โหลดสถานะบัตรไม่ได้ กรุณาลองใหม่อีกครั้ง":
+        "Could not load card status. Please try again.",
+      "ว่าง": "Available",
+      "ไม่ว่าง": "Unavailable",
+      "หมดเวลา": "Closed",
+    };
+
+    var language = "th";
+    try {
+      language =
+        window.localStorage.getItem("ssSportLanguage") === "en" ? "en" : "th";
+    } catch (error) {}
+
+    function text(value) {
+      var source = String(value == null ? "" : value);
+      if (language !== "en") return source;
+      if (Object.prototype.hasOwnProperty.call(translations, source)) {
+        return translations[source];
+      }
+
+      var match = source.match(/^ว่างรอบบ่าย\s+(\d+)\s+ใบ$/);
+      if (match) return match[1] + " cards available in the afternoon";
+
+      match = source.match(/^ขยายภาพข่าว\s+(\d+)$/);
+      if (match) return "Enlarge news image " + match[1];
+      match = source.match(/^แสดงภาพข่าว\s+(\d+)$/);
+      if (match) return "Show news image " + match[1];
+
+      match = source.match(/^เลือกบัตร\s+(.+)\s+(รอบเช้า|รอบบ่าย)\s+เวลา\s+(.+)$/);
+      if (match) {
+        return (
+          "Select card " +
+          match[1] +
+          " for the " +
+          text(match[2]).toLowerCase() +
+          " session at " +
+          match[3]
+        );
+      }
+
+      match = source.match(/^(รอบเช้า|รอบบ่าย)(?: · (ว่าง|ไม่ว่าง|หมดเวลา))?$/);
+      if (match) {
+        return (
+          text(match[1]) +
+          (match[2] ? " · " + text(match[2]) : "")
+        );
+      }
+
+      match = source.match(/^บัตร\s+(.+)$/);
+      if (match) return "Card " + match[1];
+      match = source.match(/^วันที่\s+(.+)$/);
+      if (match) return "Date " + match[1];
+      return source;
+    }
+
+    function apply() {
+      document.documentElement.lang = language;
+      document.querySelectorAll("[data-i18n]").forEach(function (element) {
+        element.textContent = text(element.getAttribute("data-i18n"));
+      });
+      document
+        .querySelectorAll("[data-i18n-aria-label]")
+        .forEach(function (element) {
+          element.setAttribute(
+            "aria-label",
+            text(element.getAttribute("data-i18n-aria-label")),
+          );
+        });
+      document.querySelectorAll("[data-i18n-alt]").forEach(function (element) {
+        element.setAttribute("alt", text(element.getAttribute("data-i18n-alt")));
+      });
+      document.querySelectorAll("[data-language-toggle]").forEach(function (button) {
+        button.textContent = language === "th" ? "EN" : "TH";
+        button.setAttribute(
+          "aria-label",
+          language === "th" ? "Switch to English" : "เปลี่ยนเป็นภาษาไทย",
+        );
+        button.setAttribute("aria-pressed", language === "en" ? "true" : "false");
+      });
+    }
+
+    function setText(element, source) {
+      element.setAttribute("data-i18n", source);
+      element.textContent = text(source);
+    }
+
+    function setAttribute(element, name, source) {
+      element.setAttribute("data-i18n-" + name, source);
+      element.setAttribute(name, text(source));
+    }
+
+    function setLanguage(nextLanguage) {
+      language = nextLanguage === "en" ? "en" : "th";
+      try {
+        window.localStorage.setItem("ssSportLanguage", language);
+      } catch (error) {}
+      apply();
+    }
+
+    document.querySelectorAll("[data-language-toggle]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        setLanguage(language === "th" ? "en" : "th");
+      });
+    });
+    apply();
+
+    return {
+      get: function () {
+        return language;
+      },
+      setAttribute: setAttribute,
+      setText: setText,
+      text: text,
+    };
+  })();
+</script>
