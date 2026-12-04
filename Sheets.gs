@@ -48,7 +48,7 @@ function getFeedbackSheet_() {
 
 function getSnapshot_() {
   return cached_("snapshot", function () {
-    var tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+    var tz = CONFIG.TIME_ZONE;
     var yesterday = Utilities.formatDate(
       new Date(Date.now() - 86400000),
       tz,
