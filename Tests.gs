@@ -73,6 +73,11 @@ function runAllTests() {
     false,
     "weekend closes at 21:00",
   );
+  assertEqual_(
+    bookingScheduleText_(),
+    "จันทร์–ศุกร์ 05:30–21:00 น. และเสาร์–อาทิตย์ 07:30–21:00 น.",
+    "booking schedule text from config",
+  );
   assertThrows_(
     function () {
       assertBookingOpen_({ weekday: 1, minutes: 329 });

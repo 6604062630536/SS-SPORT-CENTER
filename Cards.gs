@@ -32,9 +32,24 @@ function bookingAvailability_(now) {
     open: now.minutes >= hours.start && now.minutes < hours.end,
     openTime: formatMinutes_(hours.start),
     closeTime: formatMinutes_(hours.end),
-    schedule:
-      "จันทร์–ศุกร์ 05:30–21:00 น. และเสาร์–อาทิตย์ 07:30–21:00 น.",
+    schedule: bookingScheduleText_(),
   };
+}
+
+function bookingScheduleText_() {
+  var weekday = BOOKING_HOURS.weekday;
+  var weekend = BOOKING_HOURS.weekend;
+  return (
+    "จันทร์–ศุกร์ " +
+    formatMinutes_(weekday.start) +
+    "–" +
+    formatMinutes_(weekday.end) +
+    " น. และเสาร์–อาทิตย์ " +
+    formatMinutes_(weekend.start) +
+    "–" +
+    formatMinutes_(weekend.end) +
+    " น."
+  );
 }
 
 function assertBookingOpen_(now) {
