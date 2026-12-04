@@ -26,6 +26,16 @@ function assertThrows_(fn, message, label) {
  * @return {void}
  */
 function runAllTests() {
+  testCards_();
+  testBooking_();
+  testAuthProfile_();
+  testReminders_();
+  testLoanValidation_();
+  testRecordScan_();
+  Logger.log("ALL TESTS PASSED");
+}
+
+function testCards_() {
   assertEqual_(cardKey_("000007"), "7", "cardKey_ strips leading zeros");
   assertEqual_(cardLabel_("7"), "000007", "cardLabel_ pads to 6 digits");
   assertEqual_(slotOf_(360), "morning", "slotOf_ morning start");
@@ -33,6 +43,54 @@ function runAllTests() {
   assertEqual_(slotOf_(600), "", "slotOf_ gap between slots");
   assertEqual_(slotOf_(1200), "afternoon", "slotOf_ afternoon end");
 
+  var now = { date: "2026-12-01", minutes: 480 };
+  var morningLoan = [
+    { type: "loan", dateIso: "2026-12-01", minutes: 400 },
+  ];
+  assertEqual_(
+    slotState_(morningLoan, "morning", "2026-12-01", now),
+    "busy",
+    "morning busy after loan",
+  );
+  assertEqual_(
+    slotState_(morningLoan, "afternoon", "2026-12-01", now),
+    "free",
+    "afternoon free after morning loan",
+  );
+  assertEqual_(
+    slotState_([], "morning", "2026-12-01", {
+      date: "2026-12-01",
+      minutes: 600,
+    }),
+    "closed",
+    "morning closed after end",
+  );
+  assertEqual_(
+    slotState_(
+      [
+        { type: "loan", dateIso: "2026-12-01", minutes: 400 },
+        { type: "return", dateIso: "2026-12-01", minutes: 500 },
+      ],
+      "morning",
+      "2026-12-01",
+      now,
+    ),
+    "free",
+    "returned card is free",
+  );
+  assertEqual_(
+    slotState_(
+      [{ type: "loan", dateIso: "2026-11-30", minutes: 400 }],
+      "afternoon",
+      "2026-12-01",
+      now,
+    ),
+    "busy",
+    "previous day loan remains busy",
+  );
+}
+
+function testBooking_() {
   assertEqual_(
     bookingAvailability_({ weekday: 1, minutes: 329 }).open,
     false,
@@ -85,6 +143,9 @@ function runAllTests() {
     "ขณะนี้ปิดรับคำขอ จันทร์–ศุกร์ 05:30–21:00 น. และเสาร์–อาทิตย์ 07:30–21:00 น.",
     "booking rejected outside opening hours",
   );
+}
+
+function testAuthProfile_() {
   assertEqual_(
     profileFromDirectory_({
       prefixTh: "น.ส.",
@@ -179,6 +240,9 @@ function runAllTests() {
     -1,
     "other employee type removed",
   );
+}
+
+function testReminders_() {
   assertEqual_(
     returnReminderDueAt_("2026-12-07", "08:00"),
     "2026-12-07 09:30",
@@ -195,6 +259,21 @@ function runAllTests() {
     "weekend return reminder",
   );
   assertEqual_(
+    returnReminderDueAt_("2026-12-05", "12:00"),
+    "2026-12-05 20:30",
+    "weekend afternoon return reminder",
+  );
+  assertEqual_(
+    returnReminderDueAt_("2026-12-06", "08:00"),
+    "2026-12-06 11:30",
+    "Sunday morning return reminder",
+  );
+  assertEqual_(
+    returnReminderDueAt_("2026-12-06", "14:00"),
+    "2026-12-06 20:30",
+    "Sunday afternoon return reminder",
+  );
+  assertEqual_(
     reminderDueHasPassed_(new Date("2026-12-07T02:30:00Z"), "2026-12-07 09:30"),
     false,
     "reminder is not due at deadline",
@@ -209,53 +288,9 @@ function runAllTests() {
     "&lt;A&amp;B &quot;test&quot;&gt;",
     "reminder email HTML escaping",
   );
+}
 
-  var now = { date: "2026-12-01", minutes: 480 };
-  var morningLoan = [
-    { type: "loan", dateIso: "2026-12-01", minutes: 400 },
-  ];
-  assertEqual_(
-    slotState_(morningLoan, "morning", "2026-12-01", now),
-    "busy",
-    "morning busy after loan",
-  );
-  assertEqual_(
-    slotState_(morningLoan, "afternoon", "2026-12-01", now),
-    "free",
-    "afternoon free after morning loan",
-  );
-  assertEqual_(
-    slotState_([], "morning", "2026-12-01", {
-      date: "2026-12-01",
-      minutes: 600,
-    }),
-    "closed",
-    "morning closed after end",
-  );
-  assertEqual_(
-    slotState_(
-      [
-        { type: "loan", dateIso: "2026-12-01", minutes: 400 },
-        { type: "return", dateIso: "2026-12-01", minutes: 500 },
-      ],
-      "morning",
-      "2026-12-01",
-      now,
-    ),
-    "free",
-    "returned card is free",
-  );
-  assertEqual_(
-    slotState_(
-      [{ type: "loan", dateIso: "2026-11-30", minutes: 400 }],
-      "afternoon",
-      "2026-12-01",
-      now,
-    ),
-    "busy",
-    "previous day loan remains busy",
-  );
-
+function testLoanValidation_() {
   assertEqual_(validateLoanTime_(6, 0), 360, "morning start time");
   assertEqual_(validateLoanTime_(9, 0), 540, "morning end time");
   assertEqual_(validateLoanTime_(12, 0), 720, "afternoon start time");
@@ -335,6 +370,67 @@ function runAllTests() {
     "ไม่พบเลขบัตรสมาชิกนี้",
     "card number above range",
   );
+}
 
-  Logger.log("ALL TESTS PASSED");
+function testRecordScan_() {
+  assertEqual_(
+    requiredCardKeys_(),
+    ["7", "8", "9", "10", "11"],
+    "required card keys",
+  );
+  assertEqual_(
+    nextChunkRange_(500, 200, 0, 2000),
+    { start: 301, end: 500 },
+    "first record scan chunk",
+  );
+  assertEqual_(
+    nextChunkRange_(300, 200, 200, 2000),
+    { start: 101, end: 300 },
+    "second record scan chunk",
+  );
+  assertEqual_(
+    nextChunkRange_(100, 200, 400, 2000),
+    { start: 2, end: 100 },
+    "final short record scan chunk",
+  );
+  assertEqual_(
+    nextChunkRange_(1, 200, 0, 2000),
+    null,
+    "record scan without data rows",
+  );
+  assertEqual_(
+    nextChunkRange_(500, 200, 2000, 2000),
+    null,
+    "record scan at row limit",
+  );
+  assertEqual_(
+    nextChunkRange_(500, 200, 1900, 2000),
+    { start: 401, end: 500 },
+    "record scan final bounded chunk",
+  );
+  assertEqual_(
+    needMoreRows_(["7", "8"], ["7", "8", "9", "10", "11"], 0, 0),
+    true,
+    "record scan missing card keys",
+  );
+  assertEqual_(
+    needMoreRows_(["7", "8", "9", "10", "11"], ["7", "8", "9", "10", "11"], 20, 10),
+    true,
+    "record scan recent coverage needed",
+  );
+  assertEqual_(
+    needMoreRows_(["7", "8", "9", "10", "11"], ["7", "8", "9", "10", "11"], 5, 10),
+    false,
+    "record scan has card keys and recent coverage",
+  );
+  assertEqual_(
+    needMoreRows_(
+      ["7", "8", "9", "10", "11"],
+      ["7", "8", "9", "10", "11"],
+      Infinity,
+      10,
+    ),
+    true,
+    "record scan empty chunk needs older rows",
+  );
 }
