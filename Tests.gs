@@ -370,6 +370,36 @@ function testLoanValidation_() {
     "ไม่พบเลขบัตรสมาชิกนี้",
     "card number above range",
   );
+  assertEqual_(
+    hasActiveLoanForUser_(
+      [
+        { key: "7", type: "loan", email: "staff@example.com" },
+        { key: "8", type: "loan", email: "other@example.com" },
+      ],
+      "STAFF@example.com",
+    ),
+    true,
+    "account has one outstanding loan",
+  );
+  assertEqual_(
+    hasActiveLoanForUser_(
+      [
+        { key: "7", type: "loan", email: "staff@example.com" },
+        { key: "7", type: "return", email: "staff@example.com" },
+      ],
+      "staff@example.com",
+    ),
+    false,
+    "returned card does not block another loan",
+  );
+  assertEqual_(
+    hasActiveLoanForUser_(
+      [{ key: "7", type: "loan", email: "other@example.com" }],
+      "staff@example.com",
+    ),
+    false,
+    "another account loan does not block this account",
+  );
 }
 
 function testRecordScan_() {

@@ -60,7 +60,7 @@ var CONFIG = {
 var USER_SHEET_NAME = "รายชื่อ สำหรับ SS SPORT CENTER";
 var INTEREST_SHEET_NAME = "สถิติความสนใจกิจกรรม";
 var FEEDBACK_SHEET_NAME = "ข้อเสนอแนะ";
-var SESSION_TTL_SECONDS = 21600;
+var SESSION_TTL_SECONDS = 30 * 60;
 var INTEREST_ACTIVITIES = [
   "AERO-BOX",
   "BODY CHALLENGE",

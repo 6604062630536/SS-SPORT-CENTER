@@ -62,6 +62,27 @@ function validateLoanTime_(hour, minute) {
   return minutes;
 }
 
+function hasActiveLoanForUser_(records, email) {
+  var normalizedEmail = String(email || "")
+    .trim()
+    .toLowerCase();
+  if (!normalizedEmail) return false;
+
+  var latestByCard = {};
+  records.forEach(function (record) {
+    if (record.key) latestByCard[record.key] = record;
+  });
+  return Object.keys(latestByCard).some(function (key) {
+    var latest = latestByCard[key];
+    return (
+      latest.type === "loan" &&
+      String(latest.email || "")
+        .trim()
+        .toLowerCase() === normalizedEmail
+    );
+  });
+}
+
 /**
  * Saves a validated card loan request.
  * @param {Object} data Loan request fields.
@@ -122,7 +143,13 @@ function saveLoanRequest(data, sessionToken) {
       throw new Error("เวลายืมบัตรต้องไม่เป็นเวลาที่ผ่านมาแล้ว");
     }
     var key = cardKey_(card);
-    var cardRecs = readRecords_({ untilAllCardsFound: true }).filter(function (record) {
+    var records = readRecords_({ untilAllCardsFound: true });
+    if (hasActiveLoanForUser_(records, user.email)) {
+      throw new Error(
+        "คุณมีบัตรที่ยังไม่ได้คืนอยู่แล้ว กรุณาคืนบัตรก่อนยืมใบใหม่",
+      );
+    }
+    var cardRecs = records.filter(function (record) {
       return record.key === key;
     });
     if (slotState_(cardRecs, requestedSlot, loanDate, currentNow) !== "free") {
