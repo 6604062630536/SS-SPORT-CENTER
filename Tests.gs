@@ -174,6 +174,36 @@ function runAllTests() {
     -1,
     "other employee type removed",
   );
+  assertEqual_(
+    returnReminderDueAt_("2026-12-07", "08:00"),
+    "2026-12-07 09:30",
+    "weekday morning return reminder",
+  );
+  assertEqual_(
+    returnReminderDueAt_("2026-12-07", "12:00"),
+    "2026-12-07 20:30",
+    "weekday afternoon return reminder",
+  );
+  assertEqual_(
+    returnReminderDueAt_("2026-12-05", "08:00"),
+    "2026-12-05 11:30",
+    "weekend return reminder",
+  );
+  assertEqual_(
+    reminderDueHasPassed_(new Date("2026-12-07T02:30:00Z"), "2026-12-07 09:30"),
+    false,
+    "reminder is not due at deadline",
+  );
+  assertEqual_(
+    reminderDueHasPassed_(new Date("2026-12-07T02:31:00Z"), "2026-12-07 09:30"),
+    true,
+    "reminder is due after deadline",
+  );
+  assertEqual_(
+    escapeReminderHtml_('<A&B "test">'),
+    "&lt;A&amp;B &quot;test&quot;&gt;",
+    "reminder email HTML escaping",
+  );
 
   var now = { date: "2026-12-01", minutes: 480 };
   var morningLoan = [

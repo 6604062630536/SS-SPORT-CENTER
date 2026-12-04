@@ -143,6 +143,7 @@ function saveLoanRequest(data, sessionToken) {
       เบอร์โทรศัพท์: phone,
       วันที่ยืม: loanDate,
       เวลาที่ขอยืม: loanTime,
+      เวลาที่คืน: "ยังไม่คืน",
       "เลขบัตรประจำตัวสมาชิก SS": card,
       กิจกรรม: "",
       "อีเมลผู้ใช้": user.email,
@@ -222,6 +223,12 @@ function saveReturnRequest(data, sessionToken) {
       "เลขบัตรประจำตัวสมาชิก SS": card,
       "อีเมลผู้ใช้": user.email,
     });
+    if (!updateLoanReturnTime_(card, user.email, returnTime)) {
+      console.warn(
+        "ไม่พบแถวคำขอยืมในชีตคำขอยืมบัตรเพื่ออัปเดตเวลาคืนของบัตร " +
+          cardLabel_(key),
+      );
+    }
     invalidateRecordCaches_();
     return { ok: true, card: cardLabel_(key) };
   } finally {

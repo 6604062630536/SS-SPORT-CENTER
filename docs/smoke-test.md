@@ -24,6 +24,8 @@ Run these checks against the separate test deployment on a real iOS device
 | 17 | Open either request form during weekday/weekend opening hours, then try again outside those hours | Both forms show current booking availability; review/submit is rejected outside the configured hours | [ ] | [ ] |
 | 18 | Log in with a directory row containing prefix, department, and staff group | Matching prefix, department, and employee type are prefilled on the loan form | [ ] | [ ] |
 | 19 | Inspect employee-type choices | “อื่นๆ” is not offered | [ ] | [ ] |
+| 20 | Run `sendReturnReminders()` with an overdue “ยังไม่คืน” row and a returned row | Only the overdue loan receives reminder 1; status and reminder timestamp are stored, and rerunning does not resend | [ ] | [ ] |
+| 21 | Set a pending loan's reminder status to “เตือนครั้งที่ 1” and its reminder timestamp to over 24 hours ago | Reminder 2 is sent once and its status is updated | [ ] | [ ] |
 
 ## Test record
 

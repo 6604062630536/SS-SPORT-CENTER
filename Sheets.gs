@@ -124,6 +124,8 @@ function getLoanRequestsSheet_(create) {
     "วันที่คืน",
     "เวลาที่คืน",
     "อีเมลผู้ใช้",
+    "สถานะเตือน",
+    "Timestamp แจ้งเตือน",
   ];
   if (!sheet && create) {
     sheet = ss.insertSheet(CONFIG.REQUEST_SHEET_NAME);
