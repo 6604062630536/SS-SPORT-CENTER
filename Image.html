@@ -1,20 +1,126 @@
 <script>
   (function () {
-    var imageUrls = {
-      newsMarathon:
-        "https://drive.google.com/thumbnail?id=1fsob28gqvo00pYCXImq_bFaJ6mAxKH04&sz=w800",
-      newsHours:
-        "https://drive.google.com/thumbnail?id=1RpT1QrGOc4JF4sZlcRuTg_Y_nctu9ASs&sz=w800",
-      logo: "https://drive.google.com/thumbnail?id=1hmWseUFvgsdeE7U017ZE8pmfO7ottM5x&sz=w800",
-    };
+    var logoId = "1hmWseUFvgsdeE7U017ZE8pmfO7ottM5x";
+    // เพิ่มหรือลบรูปข่าวสารได้ที่รายการนี้ โดยคัดลอกรายการเดิมแล้วใส่ Drive file ID กับคำอธิบายรูป
+    var newsImages = [
+      {
+        id: "1RpT1QrGOc4JF4sZlcRuTg_Y_nctu9ASs",
+        description: "เวลาเปิดให้บริการอาคารและสนามกีฬา",
+      },
+      {
+        id: "1fsob28gqvo00pYCXImq_bFaJ6mAxKH04",
+        description: "กำหนดการ MUSS Mini Marathon ครั้งที่ 11",
+      },
+    ];
+    var logo = document.querySelector('img[data-drive-image="logo"]');
+    if (logo) {
+      logo.src = thumbnailUrl(logoId, 800);
+    }
 
-    document
-      .querySelectorAll("img[data-drive-image]")
-      .forEach(function (image) {
-        var key = image.getAttribute("data-drive-image");
-        if (Object.prototype.hasOwnProperty.call(imageUrls, key)) {
-          image.src = imageUrls[key];
+    var carousel = document.getElementById("car");
+    var dots = document.getElementById("dots");
+    var viewer = document.getElementById("image-viewer");
+    var viewerImage = document.getElementById("image-viewer-image");
+    var closeButton = document.getElementById("image-viewer-close");
+    if (!carousel || !dots || !viewer || !viewerImage || !closeButton) {
+      return;
+    }
+
+    var slides = [];
+    var dotButtons = [];
+
+    function setActiveDot(index) {
+      dotButtons.forEach(function (dot, dotIndex) {
+        dot.classList.toggle("on", dotIndex === index);
+        dot.setAttribute("aria-current", dotIndex === index ? "true" : "false");
+      });
+    }
+
+    function currentSlideIndex() {
+      var left = carousel.getBoundingClientRect().left;
+      var closestIndex = 0;
+      var closestDistance = Infinity;
+      slides.forEach(function (slide, index) {
+        var distance = Math.abs(slide.getBoundingClientRect().left - left);
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          closestIndex = index;
         }
       });
+      return closestIndex;
+    }
+
+    function goToSlide(index) {
+      var slide = slides[index];
+      carousel.scrollTo({
+        left:
+          carousel.scrollLeft +
+          slide.getBoundingClientRect().left -
+          carousel.getBoundingClientRect().left,
+        behavior: "smooth",
+      });
+      setActiveDot(index);
+    }
+
+    newsImages.forEach(function (item, index) {
+      var slide = document.createElement("button");
+      slide.type = "button";
+      slide.className = "car-slide";
+      slide.setAttribute("aria-label", "ขยายภาพข่าว " + (index + 1));
+
+      var image = document.createElement("img");
+      image.src = thumbnailUrl(item.id, 1200);
+      image.alt = item.description;
+      image.loading = index === 0 ? "eager" : "lazy";
+      image.decoding = "async";
+      slide.appendChild(image);
+      slide.addEventListener("click", function () {
+        viewerImage.src = image.src;
+        viewerImage.alt = image.alt;
+        viewer.showModal();
+      });
+      carousel.appendChild(slide);
+      slides.push(slide);
+
+      var dot = document.createElement("button");
+      dot.type = "button";
+      dot.setAttribute("aria-label", "แสดงภาพข่าว " + (index + 1));
+      dot.addEventListener("click", function () {
+        goToSlide(index);
+      });
+      dots.appendChild(dot);
+      dotButtons.push(dot);
+    });
+
+    carousel.addEventListener("scroll", function () {
+      setActiveDot(currentSlideIndex());
+    });
+    closeButton.addEventListener("click", function () {
+      viewer.close();
+    });
+    viewer.addEventListener("click", function (event) {
+      if (event.target === viewer) {
+        viewer.close();
+      }
+    });
+    setActiveDot(0);
+
+    if (slides.length > 1) {
+      window.setInterval(function () {
+        if (document.hidden || viewer.open) {
+          return;
+        }
+        goToSlide((currentSlideIndex() + 1) % slides.length);
+      }, 5000);
+    }
+
+    function thumbnailUrl(fileId, width) {
+      return (
+        "https://drive.google.com/thumbnail?id=" +
+        encodeURIComponent(fileId) +
+        "&sz=w" +
+        width
+      );
+    }
   })();
 </script>

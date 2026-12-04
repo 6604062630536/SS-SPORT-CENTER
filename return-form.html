@@ -233,6 +233,17 @@
         font-size: 13px;
         line-height: 20px;
       }
+      .return-notice {
+        margin: 0;
+        padding: 12px 14px;
+        border: 1px solid #e4b85e;
+        border-radius: 12px;
+        background: #fff8e6;
+        color: #5f4610;
+        font-size: 14px;
+        line-height: 22px;
+        font-weight: 600;
+      }
       .success-ticket {
         display: flex;
         flex-direction: column;
@@ -512,6 +523,10 @@
           </p>
           <h1 id="success-title">สรุปคำขอคืนบัตร</h1>
           <p class="success-intro">ตรวจสอบรายละเอียดคำขอของคุณด้านล่าง</p>
+          <p class="return-notice">
+            เมื่อใช้บริการเสร็จสิ้นให้นำบัตรไปคืนที่เคาน์เตอร์ รปภ. อาคาร 1 ชั้น
+            1
+          </p>
         </div>
         <section class="success-ticket" aria-label="บัตรสมาชิก">
           <div class="success-ticket-heading">
@@ -856,6 +871,9 @@
                 error.hidden = false;
                 return;
               }
+              window.alert(
+                "เมื่อใช้บริการเสร็จสิ้นให้นำบัตรไปคืนที่เคาน์เตอร์ รปภ. อาคาร 1 ชั้น 1",
+              );
               $("form-header").hidden = true;
               $("review-panel").hidden = true;
               $("success-card-number").textContent = result.card;

@@ -127,6 +127,19 @@ function profileFromDirectory_(user) {
   var matchedEmployeeType = EMPLOYEE_TYPES.filter(function (type) {
     return type.replace(/\s+/g, "") === normalizedEmployeeType;
   })[0];
+  if (
+    !matchedEmployeeType &&
+    [
+      "พนักงานส่วนงาน",
+      "ลูกจ้างโครงการ",
+      "ลูกจ้างเงินงบประมาณ",
+      "ลูกจ้างเงินรายได้",
+    ].some(function (type) {
+      return type.replace(/\s+/g, "") === normalizedEmployeeType;
+    })
+  ) {
+    matchedEmployeeType = OTHER_EMPLOYEE_TYPE;
+  }
   return {
     prefix: normalizePrefix_(user.prefixTh),
     name: String(user.fullNameTh || "").trim(),

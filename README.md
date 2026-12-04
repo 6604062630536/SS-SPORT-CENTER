@@ -24,7 +24,7 @@
 
 ## รูปภาพจาก Google Drive
 
-ตั้งสิทธิ์ไฟล์รูปเป็น Anyone with the link — Viewer หากเปลี่ยนรูป ให้แก้ URL ใน `Image.html` ซึ่งใช้รูปแบบ `https://drive.google.com/thumbnail?id=<FILE_ID>&sz=w800` โดยค่า `data-drive-image` ของรูปในหน้าเว็บต้องตรงกับ key ในไฟล์นี้ รูปข่าวควรกว้างไม่เกิน 800px และมีขนาดประมาณไม่เกิน 60KB ต่อรูป
+ตั้งสิทธิ์ไฟล์รูปเป็น Anyone with the link — Viewer หากเปลี่ยนโลโก้ ให้แก้ `logoId` ใน `Image.html` หากเพิ่มหรือลบรูปข่าว ให้แก้รายการ `newsImages` ในไฟล์เดียวกัน โดยคัดลอกรายการเดิมแล้วเปลี่ยน Drive file ID กับคำอธิบายรูป ระบบจะแสดงรูปข่าวเป็น Carousel วนทุก 5 วินาที และแตะรูปเพื่อดูแบบเต็มหน้าจอได้
 
 ## ตั้งค่าและ deploy ด้วย clasp
 

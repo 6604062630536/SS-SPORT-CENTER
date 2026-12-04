@@ -85,16 +85,14 @@ var INTEREST_ACTIVITIES = [
 ];
 // Keep the preview activities in the same order as the existing result-page demo.
 var DEMO_ACTIVITIES_ = [INTEREST_ACTIVITIES[12], INTEREST_ACTIVITIES[10]];
+var OTHER_EMPLOYEE_TYPE = "อื่นๆ (ลูกจ้างโครงการ ที่ปรึกษา)";
 var EMPLOYEE_TYPES = [
   "ข้าราชการ",
   "พนักงานมหาวิทยาลัย",
   "พนักงานมหาวิทยาลัย(ส่วนงาน)",
-  "พนักงานส่วนงาน",
   "ลูกจ้างชั่วคราว",
   "ลูกจ้างประจำ",
-  "ลูกจ้างโครงการ",
-  "ลูกจ้างเงินงบประมาณ",
-  "ลูกจ้างเงินรายได้",
+  OTHER_EMPLOYEE_TYPE,
 ];
 
 var RECORD_SCAN = {

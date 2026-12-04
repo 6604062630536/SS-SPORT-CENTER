@@ -532,7 +532,7 @@
             />
             <datalist id="department-options">
               <? departments.forEach(function (department) { ?>
-                <option value="<?= department ?>"></option>
+              <option value="<?= department ?>"></option>
               <? }); ?>
             </datalist>
             <p class="helper">พิมพ์เพื่อค้นหา แล้วเลือกจากรายการที่แสดง</p>
@@ -571,13 +571,6 @@
                 ><input
                   type="radio"
                   name="employeeType"
-                  value="พนักงานส่วนงาน"
-                />พนักงานส่วนงาน</label
-              >
-              <label class="option"
-                ><input
-                  type="radio"
-                  name="employeeType"
                   value="ลูกจ้างชั่วคราว"
                 />ลูกจ้างชั่วคราว</label
               >
@@ -592,22 +585,8 @@
                 ><input
                   type="radio"
                   name="employeeType"
-                  value="ลูกจ้างโครงการ"
-                />ลูกจ้างโครงการ</label
-              >
-              <label class="option"
-                ><input
-                  type="radio"
-                  name="employeeType"
-                  value="ลูกจ้างเงินงบประมาณ"
-                />ลูกจ้างเงินงบประมาณ</label
-              >
-              <label class="option"
-                ><input
-                  type="radio"
-                  name="employeeType"
-                  value="ลูกจ้างเงินรายได้"
-                />ลูกจ้างเงินรายได้</label
+                  value="อื่นๆ (ลูกจ้างโครงการ ที่ปรึกษา)"
+                />อื่นๆ (ลูกจ้างโครงการ ที่ปรึกษา)</label
               >
             </div>
           </fieldset>
@@ -634,8 +613,14 @@
             <input id="loan-date" name="loanDate" type="date" required />
           </div>
           <div class="field">
-            <span class="field-label" id="loan-time-label">เวลาที่ขอยืม (24 ชม.) *</span>
-            <div class="time-select" role="group" aria-labelledby="loan-time-label">
+            <span class="field-label" id="loan-time-label"
+              >เวลาที่ขอยืม (24 ชม.) *</span
+            >
+            <div
+              class="time-select"
+              role="group"
+              aria-labelledby="loan-time-label"
+            >
               <select id="loan-hour" aria-label="ชั่วโมง" required></select>
               <span class="time-colon">:</span>
               <select id="loan-minute" aria-label="นาที" required></select>
@@ -726,7 +711,7 @@
           </p>
           <h1 id="success-title">สรุปคำขอยืมบัตร</h1>
           <p class="success-intro">
-            มื่อใช้บริการเสร็จสิ้นให้นำบัตรไปคืนที่เคาน์เตอร์ รปภ. อาคาร 1 ชั้น
+            เมื่อใช้บริการเสร็จสิ้นให้นำบัตรไปคืนที่เคาน์เตอร์ รปภ. อาคาร 1 ชั้น
             1
           </p>
         </div>

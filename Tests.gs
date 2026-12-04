@@ -236,6 +236,23 @@ function testAuthProfile_() {
     "directory research office alias retained",
   );
   assertEqual_(
+    EMPLOYEE_TYPES.indexOf(OTHER_EMPLOYEE_TYPE) !== -1,
+    true,
+    "combined employee type is available",
+  );
+  [
+    "พนักงานส่วนงาน",
+    "ลูกจ้างโครงการ",
+    "ลูกจ้างเงินงบประมาณ",
+    "ลูกจ้างเงินรายได้",
+  ].forEach(function (staffGroup) {
+    assertEqual_(
+      profileFromDirectory_({ staffGroup: staffGroup }).employeeType,
+      OTHER_EMPLOYEE_TYPE,
+      "legacy employee type maps to combined option: " + staffGroup,
+    );
+  });
+  assertEqual_(
     EMPLOYEE_TYPES.indexOf("อื่นๆ"),
     -1,
     "other employee type removed",

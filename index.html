@@ -495,14 +495,23 @@
       .car::-webkit-scrollbar {
         display: none;
       }
-      .car img {
+      .car-slide {
         flex: 0 0 100%;
         width: 100%;
         aspect-ratio: 4/3;
-        object-fit: contain;
         background: #0f1b35;
         border-radius: 16px;
         scroll-snap-align: center;
+        overflow: hidden;
+        padding: 0;
+        border: 0;
+        cursor: zoom-in;
+      }
+      .car-slide img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
       }
       .dots {
         display: flex;
@@ -510,16 +519,58 @@
         gap: 6px;
         margin-top: 10px;
       }
-      .dots i {
+      .dots button {
         width: 6px;
         height: 6px;
+        padding: 0;
+        border: 0;
         border-radius: 3px;
         background: #c2cee3;
         transition: all 0.2s;
+        cursor: pointer;
       }
-      .dots i.on {
+      .dots button.on {
         width: 18px;
         background: #1b2d51;
+      }
+      .image-viewer {
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: #000;
+        overflow: hidden;
+      }
+      .image-viewer[open] {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .image-viewer::backdrop {
+        background: rgba(0, 0, 0, 0.94);
+      }
+      .image-viewer img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .image-viewer-close {
+        position: absolute;
+        top: max(12px, env(safe-area-inset-top));
+        right: max(12px, env(safe-area-inset-right));
+        width: 44px;
+        height: 44px;
+        border: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.9);
+        color: #111;
+        font-size: 30px;
+        line-height: 1;
+        cursor: pointer;
       }
       .contact {
         margin: 26px 0 12px;
@@ -759,13 +810,13 @@
           <fieldset class="quiz-options">
             <legend>กิจกรรมที่สนใจวันนี้ (เลือกได้หลายรายการ)</legend>
             <? activities.forEach(function (activity) { ?>
-              <label class="quiz-option"
-                ><input
-                  type="checkbox"
-                  name="interests"
-                  value="<?= activity ?>"
-                /><span><?= activity ?></span></label
-              >
+            <label class="quiz-option"
+              ><input
+                type="checkbox"
+                name="interests"
+                value="<?= activity ?>"
+              /><span><?= activity ?></span></label
+            >
             <? }); ?>
           </fieldset>
           <button class="btn" id="quiz-button" type="submit">
@@ -780,15 +831,16 @@
         </form>
       </section>
 
-      <p class="status-message" id="boot-loading" style="margin:48px 0;text-align:center">
+      <p
+        class="status-message"
+        id="boot-loading"
+        style="margin: 48px 0; text-align: center"
+      >
         กำลังโหลด...
       </p>
       <div id="app-content" hidden>
         <header>
-          <img
-            data-drive-image="logo"
-            alt="MU Sports Complex"
-          />
+          <img data-drive-image="logo" alt="MU Sports Complex" />
           <p>
             ระบบยืมบัตร<br />SS SPORT CENTER<br />สำหรับบุคคลากรคณะวิศวะกรรมศาสตร์
           </p>
@@ -915,20 +967,23 @@
 
         <h2>ข่าวสารและประชาสัมพันธ์</h2>
         <div class="car" id="car">
-          <img
-            data-drive-image="newsHours"
-            alt="เวลาเปิดให้บริการอาคารและสนามกีฬา"
-            loading="lazy"
-            decoding="async"
-          />
-          <img
-            data-drive-image="newsMarathon"
-            alt="กำหนดการ MUSS Mini Marathon ครั้งที่ 11"
-            loading="lazy"
-            decoding="async"
-          />
         </div>
         <div class="dots" id="dots"></div>
+        <dialog
+          class="image-viewer"
+          id="image-viewer"
+          aria-label="ภาพข่าวสาร"
+        >
+          <button
+            class="image-viewer-close"
+            id="image-viewer-close"
+            type="button"
+            aria-label="ปิดภาพ"
+          >
+            ×
+          </button>
+          <img id="image-viewer-image" alt="" />
+        </dialog>
 
         <p class="contact">ติดต่อสอบถามเพิ่มเติมได้ที่</p>
         <div class="links">
@@ -987,28 +1042,32 @@
             <p>โปรดอย่าระบุชื่อ อีเมล เบอร์โทร หรือข้อมูลส่วนตัว</p>
             <label for="feedback-text">ข้อความข้อเสนอแนะ</label>
             <textarea
-             id="feedback-text"
-             name="feedback"
-             maxlength="2000"
-             required
+              id="feedback-text"
+              name="feedback"
+              maxlength="2000"
+              required
             ></textarea>
             <p
-             class="feedback-error"
-             id="feedback-error"
-             role="alert"
-             hidden
+              class="feedback-error"
+              id="feedback-error"
+              role="alert"
+              hidden
             ></p>
             <div class="feedback-actions">
-             <button
-               class="feedback-cancel"
-               id="feedback-cancel"
-               type="button"
-             >
-               ยกเลิก
-             </button>
-             <button class="feedback-submit" id="feedback-submit" type="submit">
-               ส่งข้อเสนอแนะ
-             </button>
+              <button
+                class="feedback-cancel"
+                id="feedback-cancel"
+                type="button"
+              >
+                ยกเลิก
+              </button>
+              <button
+                class="feedback-submit"
+                id="feedback-submit"
+                type="submit"
+              >
+                ส่งข้อเสนอแนะ
+              </button>
             </div>
           </form>
         </dialog>
@@ -1022,8 +1081,8 @@
         REFRESH_MS: 60000,
         LINKS: {
           fb: "https://www.facebook.com/MU.Sports.Center",
-          line: "#",
-          tel: "#",
+          line: "https://line.me/R/ti/p/@yqn5205r",
+          tel: "028892138",
         }, // line เช่น https://line.me/R/ti/p/@xxxx , tel เช่น tel:02xxxxxxx
       };
       var $ = SS.$;
@@ -1036,6 +1095,10 @@
       for (var k in CONFIG.LINKS) {
         $(k).href = CONFIG.LINKS[k];
       }
+      $("tel").addEventListener("click", function (event) {
+        event.preventDefault();
+        window.alert("028892138 ต่อ 6076 (พิ้งค์ HR)");
+      });
 
       function render(avail, total, afternoonAvailable) {
         $("avail").textContent = avail;
@@ -1093,9 +1156,7 @@
             if (!statusLabels[status]) {
               throw new Error("Invalid card slot status");
             }
-            var round = document.createElement(
-              status === "free" ? "a" : "div",
-            );
+            var round = document.createElement(status === "free" ? "a" : "div");
             var label = document.createElement("span");
             var time = document.createElement("span");
             round.className = "status-round " + status;
@@ -1243,10 +1304,13 @@
               top.className = "history-item-top";
               var type = document.createElement("span");
               type.className = "history-type";
-              type.textContent = record.type === "return" ? "คืนบัตร" : "ยืมบัตร";
+              type.textContent =
+                record.type === "return" ? "คืนบัตร" : "ยืมบัตร";
               var card = document.createElement("span");
               card.className = "history-card";
-              card.textContent = record.card ? "บัตร " + record.card : "ไม่ระบุบัตร";
+              card.textContent = record.card
+                ? "บัตร " + record.card
+                : "ไม่ระบุบัตร";
               var detail = document.createElement("div");
               detail.className = "history-item-detail";
               var date = document.createElement("span");
