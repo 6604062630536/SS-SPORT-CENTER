@@ -202,6 +202,14 @@
     data-demo-activities="<?= JSON.stringify(demoActivities) ?>"
   >
     <div class="wrap">
+      <div class="language-control-row">
+        <button
+          class="language-toggle"
+          data-language-toggle
+          type="button"
+          aria-label="เปลี่ยนเป็นภาษาอังกฤษ"
+        >🇬🇧</button>
+      </div>
       <div class="top">
         <b>SS SPORT CENTER</b
         ><span class="tag" id="tag" hidden>ข้อมูลตัวอย่าง</span>
@@ -275,6 +283,7 @@
       <div class="sp"></div>
       <a class="back" id="home" href="?page=index">กลับหน้าหลัก</a>
     </div>
+    <?!= include_('Language') ?>
     <?!= include_('js-common') ?>
     <script>
       var CONFIG = {
