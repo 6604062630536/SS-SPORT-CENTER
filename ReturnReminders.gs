@@ -13,12 +13,13 @@ function returnReminderDueAt_(dateValue, timeValue) {
   var weekday = new Date(
     Date.UTC(dateParts[0], dateParts[1] - 1, dateParts[2]),
   ).getUTCDay();
-  var dueMinutes =
-    weekday === 0 || weekday === 6
+  var isWeekend = weekday === 0 || weekday === 6;
+  var isMorning = time < 12 * 60;
+  var dueMinutes = isMorning
+    ? isWeekend
       ? 11 * 60 + 30
-      : time < 12 * 60
-        ? 9 * 60 + 30
-        : 20 * 60 + 30;
+      : 9 * 60 + 30
+    : 20 * 60 + 30;
   return date + " " + formatMinutes_(dueMinutes);
 }
 

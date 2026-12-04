@@ -90,6 +90,13 @@ var EMPLOYEE_TYPES = [
   "ลูกจ้างเงินรายได้",
 ];
 
+var RECORD_SCAN = {
+  CHUNK_ROWS: 200,
+  MAX_ROWS: 2000,
+  LEGACY_MAX_ROWS: 300,
+  RECENT_MS: 2 * 24 * 60 * 60 * 1000,
+};
+
 var SLOTS = {
   morning: { label: "รอบเช้า", start: 360, end: 540 },
   afternoon: { label: "รอบบ่าย", start: 720, end: 1200 },

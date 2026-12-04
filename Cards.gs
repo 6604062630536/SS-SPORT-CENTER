@@ -238,7 +238,7 @@ function getBookingHistoryForSession(sessionToken) {
 
 function getReturnableCards_(email) {
   var latest = {};
-  readRecords_().forEach(function (record) {
+  readRecords_({ untilAllCardsFound: true }).forEach(function (record) {
     if (record.key) latest[record.key] = record;
   });
   var normalizedEmail = String(email || "").toLowerCase();

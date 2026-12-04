@@ -6,7 +6,7 @@ function getSnapshot_() {
       tz,
       "yyyy-MM-dd",
     );
-    var all = readRecords_().filter(function (r) {
+    var all = readRecords_({ untilAllCardsFound: true }).filter(function (r) {
       return r.key;
     });
 
@@ -134,74 +134,6 @@ function pick_(vals, idxs) {
     if (d !== "") return { v: vals[idxs[i]], d: d };
   }
   return null;
-}
-
-function readRecords_() {
-  var sheets = [getSheet_(), getLoanRequestsSheet_(false)].filter(function (s) {
-    return s;
-  });
-  var tz = CONFIG.TIME_ZONE;
-  var out = [];
-  sheets.forEach(function (sh) {
-    out = out.concat(readRecordsFromSheet_(sh, tz));
-  });
-  return out.sort(function (a, b) {
-    return (
-      new Date(a.submittedAt).getTime() - new Date(b.submittedAt).getTime()
-    );
-  });
-}
-
-function readRecordsFromSheet_(sh, tz) {
-  var lastRow = sh.getLastRow(),
-    lastCol = sh.getLastColumn();
-  if (lastRow < 2) return [];
-  var MAX_ROWS = 300;
-  var startRow = Math.max(2, lastRow - MAX_ROWS + 1);
-  var header = sh.getRange(1, 1, 1, lastCol).getValues()[0];
-  var body = sh
-    .getRange(startRow, 1, lastRow - startRow + 1, lastCol)
-    .getValues();
-  var map = mapColumns_(header);
-  var out = [];
-
-  for (var r = 0; r < body.length; r++) {
-    var v = body[r];
-    var purpose = pick_(v, map.purpose);
-    var loanDate = pick_(v, map.loanDate);
-    var type = purpose
-      ? /คืน/.test(purpose.d)
-        ? "return"
-        : /ยืม/.test(purpose.d)
-          ? "loan"
-          : null
-      : loanDate
-        ? "loan"
-        : null;
-    if (!type) continue;
-
-    var tsP = pick_(v, map.timestamp);
-    var ts = tsP && tsP.v instanceof Date ? tsP.v : new Date();
-    var cardP = pick_(v, map.card);
-    var emailP = pick_(v, map.email);
-    var dateP = type === "loan" ? loanDate : pick_(v, map.returnDate);
-    var timeP = pick_(v, type === "loan" ? map.loanTime : map.returnTime);
-    var actP = pick_(v, map.activities);
-
-    out.push({
-      row: startRow + r,
-      type: type,
-      key: cardP ? cardKey_(cardP.d) : "",
-      email: emailP ? emailP.d.toLowerCase() : "",
-      date: fmtDate_(dateP, tz, ts),
-      time: fmtTime_(timeP, tz, ts),
-      dateIso: isoDate_(dateP, tz, ts),
-      minutes: minutesOf_(timeP, tz, ts),
-      activities: actP ? actP.d.split(/\s*,\s*/) : [],
-      submittedAt: ts.toISOString(),
-    });
-  }
-  return out;
 }
 
 function invalidateRecordCaches_() {

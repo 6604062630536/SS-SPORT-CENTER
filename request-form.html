@@ -1016,7 +1016,7 @@
         function verifySession() {
           if (!sessionToken) {
             if (appUrl) {
-              window.top.location.href = homeUrl;
+              SS.goTo(homeUrl, true);
               return;
             }
             form.hidden = false;
@@ -1037,12 +1037,12 @@
           google.script.run
             .withSuccessHandler(function (result) {
               if (!result || !result.ok) {
-                sessionStorage.removeItem("ssSportSessionToken");
-                window.top.location.href = homeUrl;
+                SS.clearToken();
+                SS.goTo(homeUrl, true);
                 return;
               }
               if (!result.quizCompleted) {
-                window.top.location.href = homeUrl;
+                SS.goTo(homeUrl, true);
                 return;
               }
               form.hidden = false;

@@ -122,7 +122,7 @@ function saveLoanRequest(data, sessionToken) {
       throw new Error("เวลายืมบัตรต้องไม่เป็นเวลาที่ผ่านมาแล้ว");
     }
     var key = cardKey_(card);
-    var cardRecs = readRecords_().filter(function (record) {
+    var cardRecs = readRecords_({ untilAllCardsFound: true }).filter(function (record) {
       return record.key === key;
     });
     if (slotState_(cardRecs, requestedSlot, loanDate, currentNow) !== "free") {
@@ -196,7 +196,7 @@ function saveReturnRequest(data, sessionToken) {
     assertBookingOpen_(nowInfo_());
     var key = cardKey_(card);
     var latest = null;
-    readRecords_().forEach(function (record) {
+    readRecords_({ untilAllCardsFound: true }).forEach(function (record) {
       if (record.key === key) latest = record;
     });
     if (!latest || latest.type !== "loan") {
@@ -222,11 +222,15 @@ function saveReturnRequest(data, sessionToken) {
       "เลขบัตรประจำตัวสมาชิก SS": card,
       "อีเมลผู้ใช้": user.email,
     });
-    if (!updateLoanReturnTime_(card, user.email, returnTime)) {
-      console.warn(
-        "ไม่พบแถวคำขอยืมในชีตคำขอยืมบัตรเพื่ออัปเดตเวลาคืนของบัตร " +
-          cardLabel_(key),
-      );
+    try {
+      if (!updateLoanReturnTime_(card, user.email, returnTime)) {
+        console.warn(
+          "ไม่พบแถวคำขอยืมในชีตคำขอยืมบัตรเพื่ออัปเดตเวลาคืนของบัตร " +
+            cardLabel_(key),
+        );
+      }
+    } catch (error) {
+      console.error("อัปเดตเวลาคืนในแถวคำขอยืมไม่สำเร็จ", error);
     }
     invalidateRecordCaches_();
     return { ok: true, card: cardLabel_(key) };
