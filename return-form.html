@@ -244,6 +244,35 @@
         line-height: 22px;
         font-weight: 600;
       }
+      .return-notice-dialog {
+        width: min(420px, calc(100% - 32px));
+        max-width: 420px;
+        padding: 24px;
+        border: 0;
+        border-radius: 20px;
+        color: #1b2d51;
+        box-shadow: 0 16px 48px rgba(15, 27, 53, 0.22);
+      }
+      .return-notice-dialog::backdrop {
+        background: rgba(15, 27, 53, 0.48);
+      }
+      .return-notice-dialog h2 {
+        margin: 0;
+        font-size: 18px;
+        line-height: 27px;
+        font-weight: 600;
+      }
+      .return-notice-dialog-message {
+        margin: 12px 0 18px;
+        color: #465671;
+        font-size: 14px;
+        line-height: 22px;
+      }
+      .return-notice-dialog .button {
+        min-height: 48px;
+        padding: 12px;
+        font-size: 14px;
+      }
       .success-ticket {
         display: flex;
         flex-direction: column;
@@ -579,14 +608,38 @@
         >
       </section>
       <a class="back-link" id="back-link" href="index.html">กลับหน้าหลัก</a>
+      <dialog
+        class="return-notice-dialog"
+        id="return-notice-dialog"
+        aria-labelledby="return-notice-title"
+        aria-describedby="return-notice-dialog-message"
+      >
+        <h2 id="return-notice-title">แจ้งการคืนบัตร</h2>
+        <p class="return-notice-dialog-message" id="return-notice-dialog-message">
+          เมื่อใช้บริการเสร็จสิ้นให้นำบัตรไปคืนที่เคาน์เตอร์ รปภ. อาคาร 1 ชั้น 1
+        </p>
+        <button class="button" id="return-notice-ack" type="button">
+          รับทราบและดูสรุป
+        </button>
+      </dialog>
     </main>
     <?!= include_('js-common') ?>
     <script>
       (function () {
         var $ = SS.$;
         var form = $("return-form");
+        var returnNoticeDialog = $("return-notice-dialog");
         var appUrl = SS.appUrl;
         var sessionToken = SS.readToken();
+        $("return-notice-ack").addEventListener("click", function () {
+          returnNoticeDialog.close();
+        });
+        returnNoticeDialog.addEventListener("close", function () {
+          $("success-panel").hidden = false;
+          $("back-link").hidden = true;
+          $("home-link").focus();
+          window.scrollTo(0, 0);
+        });
         var tokenParams =
           appUrl && sessionToken ? { token: sessionToken } : null;
         var bookingAvailability = null;
@@ -871,9 +924,6 @@
                 error.hidden = false;
                 return;
               }
-              window.alert(
-                "เมื่อใช้บริการเสร็จสิ้นให้นำบัตรไปคืนที่เคาน์เตอร์ รปภ. อาคาร 1 ชั้น 1",
-              );
               $("form-header").hidden = true;
               $("review-panel").hidden = true;
               $("success-card-number").textContent = result.card;
@@ -885,9 +935,7 @@
                 submittedValues.returnDate,
               );
               $("summary-time").textContent = submittedValues.returnTime;
-              $("success-panel").hidden = false;
-              $("back-link").hidden = true;
-              window.scrollTo(0, 0);
+              returnNoticeDialog.showModal();
             })
             .withFailureHandler(function (err) {
               button.disabled = false;

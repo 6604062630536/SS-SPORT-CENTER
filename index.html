@@ -632,6 +632,42 @@
         color: #1b2d51;
         box-shadow: 0 16px 48px rgba(15, 27, 53, 0.22);
       }
+      .contact-dialog {
+        width: min(360px, calc(100% - 32px));
+        max-width: 360px;
+        padding: 24px;
+        border: 0;
+        border-radius: 20px;
+        color: #1b2d51;
+        box-shadow: 0 16px 48px rgba(15, 27, 53, 0.22);
+      }
+      .contact-dialog::backdrop {
+        background: rgba(15, 27, 53, 0.48);
+      }
+      .contact-dialog h2 {
+        margin: 0 0 8px;
+        font-size: 18px;
+        line-height: 27px;
+      }
+      .contact-dialog-number {
+        margin: 0 0 16px;
+        color: #465671;
+        font-size: 16px;
+        line-height: 24px;
+        font-weight: 600;
+      }
+      .contact-dialog-close {
+        width: 100%;
+        min-height: 46px;
+        border: 0;
+        border-radius: 12px;
+        background: #1b2d51;
+        color: #fff;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
       .feedback-dialog::backdrop {
         background: rgba(15, 27, 53, 0.48);
       }
@@ -1022,6 +1058,21 @@
             >โทรศัพท์</a
           >
         </div>
+        <dialog
+          class="contact-dialog"
+          id="contact-dialog"
+          aria-labelledby="contact-dialog-title"
+        >
+          <h2 id="contact-dialog-title">ติดต่อสอบถามเพิ่มเติม</h2>
+          <p class="contact-dialog-number">028892138 ต่อ 6076 (พิ้งค์ HR)</p>
+          <button
+            class="contact-dialog-close"
+            id="contact-dialog-close"
+            type="button"
+          >
+            ปิด
+          </button>
+        </dialog>
         <button class="feedback-button" id="feedback-open" type="button">
           ส่งข้อเสนอแนะ
         </button>
@@ -1097,7 +1148,15 @@
       }
       $("tel").addEventListener("click", function (event) {
         event.preventDefault();
-        window.alert("028892138 ต่อ 6076 (พิ้งค์ HR)");
+        $("contact-dialog").showModal();
+      });
+      $("contact-dialog-close").addEventListener("click", function () {
+        $("contact-dialog").close();
+      });
+      $("contact-dialog").addEventListener("click", function (event) {
+        if (event.target === $("contact-dialog")) {
+          $("contact-dialog").close();
+        }
       });
 
       function render(avail, total, afternoonAvailable) {
