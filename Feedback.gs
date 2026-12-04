@@ -22,7 +22,7 @@ function submitFeedback(feedback) {
 }
 
 function getFeedbackSheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = getSpreadsheet_();
   var sheet = ss.getSheetByName(FEEDBACK_SHEET_NAME);
   if (!sheet) sheet = ss.insertSheet(FEEDBACK_SHEET_NAME);
 

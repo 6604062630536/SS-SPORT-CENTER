@@ -3,6 +3,7 @@
  * Edit options here; use clasp with rootDir "." (see README.md for setup).
  */
 var CONFIG = {
+  SPREADSHEET_ID: "1O7_YOzQY6KKxQ6SnxCvFupvJmpBgl_1C1kJWGZLbI8w",
   TOTAL_CARDS: 5, // จำนวนบัตรทั้งหมด
   CARD_DIGITS: 6, // แสดงเลขบัตรกี่หลัก (เติม 0 ข้างหน้า) เช่น 000007
   SHEET_NAME: "การตอบแบบฟอร์ม 1",
@@ -56,6 +57,12 @@ var CONFIG = {
     activities: ["กิจกรรม"],
   },
 };
+
+function getSpreadsheet_() {
+  return CONFIG.SPREADSHEET_ID
+    ? SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID)
+    : SpreadsheetApp.getActiveSpreadsheet();
+}
 
 var USER_SHEET_NAME = "รายชื่อ สำหรับ SS SPORT CENTER";
 var INTEREST_SHEET_NAME = "สถิติความสนใจกิจกรรม";

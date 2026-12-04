@@ -54,7 +54,7 @@ function saveInterestQuiz(token, selections) {
 }
 
 function getInterestSheet_(create) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = getSpreadsheet_();
   var sheet = ss.getSheetByName(INTEREST_SHEET_NAME);
   if (!sheet && !create) return null;
   if (!sheet) sheet = ss.insertSheet(INTEREST_SHEET_NAME);

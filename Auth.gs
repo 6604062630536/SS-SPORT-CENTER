@@ -209,7 +209,7 @@ function getCachedUsers_() {
     return JSON.parse(cachedData);
   }
 
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getSpreadsheet_();
   const sheet = ss.getSheetByName(USER_SHEET_NAME);
   if (!sheet) {
     throw new Error('ไม่พบแท็บชีตชื่อ "' + USER_SHEET_NAME + '"');

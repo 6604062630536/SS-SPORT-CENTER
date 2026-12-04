@@ -15,7 +15,7 @@ function installTrigger() {
     if (t.getHandlerFunction() === "onFormSubmit") ScriptApp.deleteTrigger(t);
   });
   ScriptApp.newTrigger("onFormSubmit")
-    .forSpreadsheet(SpreadsheetApp.getActiveSpreadsheet())
+    .forSpreadsheet(getSpreadsheet_())
     .onFormSubmit()
     .create();
   Logger.log("ติดตั้ง trigger เรียบร้อย");

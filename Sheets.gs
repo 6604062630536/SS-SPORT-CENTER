@@ -59,7 +59,7 @@ function appendRequest_(values) {
 }
 
 function getLoanRequestsSheet_(create) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = getSpreadsheet_();
   var sheet = ss.getSheetByName(CONFIG.REQUEST_SHEET_NAME);
   var headers = [
     "ประทับเวลา",
@@ -103,7 +103,7 @@ function getLoanRequestsSheet_(create) {
 }
 
 function getSheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = getSpreadsheet_();
   return CONFIG.SHEET_NAME
     ? ss.getSheetByName(CONFIG.SHEET_NAME)
     : ss.getSheets()[0];
