@@ -183,7 +183,6 @@ function saveReturnRequest(data, sessionToken) {
     throw new Error("กรุณาเลือกเวลาที่คืนบัตร");
   if (!/^\d{6}$/.test(card)) throw new Error("กรุณาเลือกเลขบัตรสมาชิก");
   validateCardNumber_(card);
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
   var tz = CONFIG.TIME_ZONE;
   validateDateNotFuture_(returnDate, tz);
   var timeParts = returnTime.split(":");
