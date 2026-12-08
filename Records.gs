@@ -33,13 +33,17 @@ function readRecords_(options) {
     out = out.concat(readRecordsFromSheet_(sh, tz, options));
   });
   return out.sort(function (a, b) {
-    return (
-      new Date(a.submittedAt).getTime() - new Date(b.submittedAt).getTime()
-    );
+    return compareRecordOrder_(a, b);
   });
 }
 
-function parseRecordRow_(v, map, tz, rowNumber) {
+function compareRecordOrder_(a, b) {
+  if (a.submittedAt < b.submittedAt) return -1;
+  if (a.submittedAt > b.submittedAt) return 1;
+  return a.row - b.row;
+}
+
+function parseRecordRow_(v, map, tz, rowNumber, sheetName) {
   var purpose = pick_(v, map.purpose);
   var loanDate = pick_(v, map.loanDate);
   var type = purpose
@@ -63,6 +67,7 @@ function parseRecordRow_(v, map, tz, rowNumber) {
 
   return {
     row: rowNumber,
+    sheetName: sheetName,
     type: type,
     key: cardP ? cardKey_(cardP.d) : "",
     email: emailP ? emailP.d.toLowerCase() : "",
@@ -77,7 +82,8 @@ function parseRecordRow_(v, map, tz, rowNumber) {
 
 function readRecordsFromSheet_(sh, tz, options) {
   var lastRow = sh.getLastRow(),
-    lastCol = sh.getLastColumn();
+    lastCol = sh.getLastColumn(),
+    sheetName = sh.getName();
   if (lastRow < 2) return [];
   var header = sh.getRange(1, 1, 1, lastCol).getValues()[0];
   var map = mapColumns_(header);
@@ -90,7 +96,13 @@ function readRecordsFromSheet_(sh, tz, options) {
       .getValues();
     var out = [];
     for (var r = 0; r < body.length; r++) {
-      var record = parseRecordRow_(body[r], map, tz, startRow + r);
+      var record = parseRecordRow_(
+        body[r],
+        map,
+        tz,
+        startRow + r,
+        sheetName,
+      );
       if (record) out.push(record);
     }
     return out;
@@ -119,7 +131,13 @@ function readRecordsFromSheet_(sh, tz, options) {
     var chunkRecords = [];
     var firstRecord = null;
     for (var i = 0; i < chunkBody.length; i++) {
-      var parsed = parseRecordRow_(chunkBody[i], map, tz, range.start + i);
+      var parsed = parseRecordRow_(
+        chunkBody[i],
+        map,
+        tz,
+        range.start + i,
+        sheetName,
+      );
       if (!parsed) continue;
       if (!firstRecord) firstRecord = parsed;
       chunkRecords.push(parsed);

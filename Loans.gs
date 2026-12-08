@@ -223,9 +223,13 @@ function saveReturnRequest(data, sessionToken) {
     assertBookingOpen_(nowInfo_());
     var key = cardKey_(card);
     var latest = null;
-    readRecords_({ untilAllCardsFound: true }).forEach(function (record) {
-      if (record.key === key) latest = record;
-    });
+    var records = readRecords_({ untilAllCardsFound: true });
+    for (var index = records.length - 1; index >= 0; index--) {
+      if (records[index].key === key) {
+        latest = records[index];
+        break;
+      }
+    }
     if (!latest || latest.type !== "loan") {
       throw new Error(
         "ไม่พบรายการยืมที่ยังไม่ได้คืนของบัตร " + cardLabel_(key),
@@ -250,7 +254,10 @@ function saveReturnRequest(data, sessionToken) {
       "อีเมลผู้ใช้": user.email,
     });
     try {
-      if (!updateLoanReturnTime_(card, user.email, returnTime)) {
+      if (
+        latest.sheetName !== CONFIG.REQUEST_SHEET_NAME ||
+        !updateLoanReturnTime_(latest.row, returnTime)
+      ) {
         console.warn(
           "ไม่พบแถวคำขอยืมในชีตคำขอยืมบัตรเพื่ออัปเดตเวลาคืนของบัตร " +
             cardLabel_(key),

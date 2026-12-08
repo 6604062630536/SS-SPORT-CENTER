@@ -867,8 +867,11 @@
         <h1 id="quiz-title" data-i18n="กิจกรรมที่สนใจวันนี้">
           กิจกรรมที่สนใจวันนี้
         </h1>
-        <p data-i18n="เลือกกิจกรรมที่สนใจได้มากกว่า 1 รายการ คำตอบใช้เก็บสถิติของศูนย์">
-          เลือกกิจกรรมที่สนใจได้มากกว่า 1 รายการ คำตอบใช้เก็บสถิติของศูนย์
+        <p
+          data-i18n="เลือกกิจกรรมที่สนใจได้มากกว่า 1 รายการ คำตอบใช้เก็บสถิติของศูนย์เครือข่าย"
+        >
+          เลือกกิจกรรมที่สนใจได้มากกว่า 1 รายการ
+          คำตอบใช้เก็บสถิติของศูนย์เครือข่าย
         </p>
         <form id="quiz-form">
           <fieldset class="quiz-options">
@@ -915,8 +918,8 @@
           <p>
             <span data-i18n="ระบบยืมบัตร">ระบบยืมบัตร</span><br />
             SS SPORT CENTER<br />
-            <span data-i18n="สำหรับบุคคลากรคณะวิศวะกรรมศาสตร์"
-              >สำหรับบุคคลากรคณะวิศวะกรรมศาสตร์</span
+            <span data-i18n="สำหรับบุคลากรคณะวิศวกรรมศาสตร์"
+              >สำหรับบุคลากรคณะวิศวกรรมศาสตร์</span
             >
           </p>
         </header>
@@ -963,9 +966,7 @@
           aria-labelledby="history-title"
         >
           <div class="history-heading">
-            <h2 id="history-title" data-i18n="ประวัติการจอง">
-              ประวัติการจอง
-            </h2>
+            <h2 id="history-title" data-i18n="ประวัติการจอง">ประวัติการจอง</h2>
             <button
               class="history-close"
               id="history-close"
@@ -1029,10 +1030,7 @@
             </div>
           </div>
           <div class="status-list" id="card-status-list" aria-live="polite">
-            <p
-              class="status-message"
-              data-i18n="กำลังโหลดสถานะบัตร..."
-            >
+            <p class="status-message" data-i18n="กำลังโหลดสถานะบัตร...">
               กำลังโหลดสถานะบัตร...
             </p>
           </div>
@@ -1091,19 +1089,15 @@
             </div>
           </div>
           <div class="hours-note">
-            <span data-i18n="ยกเว้นรอบเช้าวันหยุด"
-              >ยกเว้นรอบเช้าวันหยุด</span
+            <span data-i18n="ยกเว้นรอบเช้าวันหยุด">ยกเว้นรอบเช้าวันหยุด</span
             ><br /><span data-i18n="คืนบัตรได้ภายในเวลา 11.30 น."
               >คืนบัตรได้ภายในเวลา 11.30 น.</span
             >
           </div>
         </section>
 
-        <h2 data-i18n="ข่าวสารและประชาสัมพันธ์">
-          ข่าวสารและประชาสัมพันธ์
-        </h2>
-        <div class="car" id="car">
-        </div>
+        <h2 data-i18n="ข่าวสารและประชาสัมพันธ์">ข่าวสารและประชาสัมพันธ์</h2>
+        <div class="car" id="car"></div>
         <div class="dots" id="dots"></div>
         <dialog
           class="image-viewer"
@@ -1167,10 +1161,7 @@
           id="contact-dialog"
           aria-labelledby="contact-dialog-title"
         >
-          <h2
-            id="contact-dialog-title"
-            data-i18n="ติดต่อสอบถามเพิ่มเติม"
-          >
+          <h2 id="contact-dialog-title" data-i18n="ติดต่อสอบถามเพิ่มเติม">
             ติดต่อสอบถามเพิ่มเติม
           </h2>
           <p
@@ -1249,8 +1240,7 @@
         </dialog>
       </div>
     </div>
-    <?!= include_('js-common') ?>
-    <?!= include_('Language') ?>
+    <?!= include_('js-common') ?> <?!= include_('Language') ?>
     <script>
       var CONFIG = {
         API_URL:
@@ -1267,6 +1257,7 @@
       var API_URL = APP_URL || CONFIG.API_URL;
       var sessionToken = "";
       var refreshTimer = null;
+      var refreshInFlight = false;
       $("loan").href = SS.pageUrl("request");
       if (APP_URL) SS.setTargetTop($("loan")); // Apps Script แสดงหน้าใน iframe ต้องเปิดลิงก์ที่หน้าต่างบนสุด
       for (var k in CONFIG.LINKS) {
@@ -1289,10 +1280,7 @@
         SSLanguage.setText($("avail"), avail);
         SSLanguage.setText($("total"), total);
         var b = $("badge");
-        SSLanguage.setText(
-          b,
-          "ว่างรอบบ่าย " + afternoonAvailable + " ใบ",
-        );
+        SSLanguage.setText(b, "ว่างรอบบ่าย " + afternoonAvailable + " ใบ");
         b.className = "badge" + (afternoonAvailable > 0 ? "" : " out");
       }
 
@@ -1393,20 +1381,22 @@
         $("badge").className = "badge off";
         var message = document.createElement("p");
         message.className = "status-message error";
-        SSLanguage.setText(
-          message,
-          "โหลดสถานะบัตรไม่ได้ กรุณาลองใหม่อีกครั้ง",
-        );
+        SSLanguage.setText(message, "โหลดสถานะบัตรไม่ได้ กรุณาลองใหม่อีกครั้ง");
         $("card-status-list").replaceChildren(message);
       }
 
       function refresh() {
+        if (refreshInFlight) return;
+        refreshInFlight = true;
         SS.request("cards", API_URL)
           .then(function (d) {
             renderCards(d);
           })
           .catch(function () {
             showLoadError();
+          })
+          .then(function () {
+            refreshInFlight = false;
           });
       }
 
@@ -1461,10 +1451,7 @@
         SSLanguage.setText(message, "กำลังโหลดประวัติ...");
         if (!sessionToken) {
           message.classList.add("error");
-          SSLanguage.setText(
-            message,
-            "เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง",
-          );
+          SSLanguage.setText(message, "เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง");
           return;
         }
         if (
@@ -1495,10 +1482,7 @@
             }
             var records = result.records || [];
             if (!records.length) {
-              SSLanguage.setText(
-                message,
-                "ยังไม่มีประวัติการยืมหรือคืนบัตร",
-              );
+              SSLanguage.setText(message, "ยังไม่มีประวัติการยืมหรือคืนบัตร");
               return;
             }
             SSLanguage.setText(message, "");
@@ -1593,10 +1577,7 @@
             }
             $("feedback-form").reset();
             $("feedback-dialog").close();
-            SSLanguage.setText(
-              $("feedback-status"),
-              "ขอบคุณสำหรับข้อเสนอแนะ",
-            );
+            SSLanguage.setText($("feedback-status"), "ขอบคุณสำหรับข้อเสนอแนะ");
             $("feedback-status").hidden = false;
           })
           .withFailureHandler(function (failure) {

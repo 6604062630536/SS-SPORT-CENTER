@@ -244,34 +244,12 @@ function sendReturnReminders() {
   }
 }
 
-function updateLoanReturnTime_(card, email, returnTime) {
+function updateLoanReturnTime_(rowNumber, returnTime) {
   var sheet = getLoanRequestsSheet_(false);
-  if (!sheet || sheet.getLastRow() < 2) return false;
-
+  if (!sheet || rowNumber < 2 || rowNumber > sheet.getLastRow()) return false;
   var columns = getReturnReminderColumns_(sheet);
-  var rows = sheet
-    .getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn())
-    .getValues();
-  var expectedCard = cardKey_(card);
-  var expectedEmail = String(email || "")
-    .trim()
-    .toLowerCase();
-
-  for (var index = rows.length - 1; index >= 0; index--) {
-    var row = rows[index];
-    if (
-      String(row[columns.purpose] || "").trim() === "ขอยืมบัตร" &&
-      cardKey_(row[columns.card]) === expectedCard &&
-      String(row[columns.email] || "")
-        .trim()
-        .toLowerCase() === expectedEmail &&
-      String(row[columns.returnTime] || "").trim() === RETURN_STATUS_PENDING
-    ) {
-      sheet.getRange(index + 2, columns.returnTime + 1).setValue(returnTime);
-      return true;
-    }
-  }
-  return false;
+  sheet.getRange(rowNumber, columns.returnTime + 1).setValue(returnTime);
+  return true;
 }
 
 /**

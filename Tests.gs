@@ -32,6 +32,11 @@ function runAllTests() {
   testReminders_();
   testLoanValidation_();
   testRecordScan_();
+  testRecordOrdering_();
+  testRecordSource_();
+  testReturnableCardsUseSnapshot_();
+  testUpdateLoanReturnTime_();
+  testStats_();
   Logger.log("ALL TESTS PASSED");
 }
 
@@ -216,6 +221,13 @@ function testAuthProfile_() {
     }).department,
     CONFIG.DEPARTMENTS[8],
     "directory abbreviated study group normalized",
+  );
+  assertEqual_(
+    profileFromDirectory_({
+      department: "ศูนย์เครื่อข่ายวิจัยประยุกต์ทางเทคโนฯ",
+    }).department,
+    CONFIG.DEPARTMENTS[10],
+    "legacy misspelled department maps to corrected option",
   );
   assertEqual_(
     profileFromDirectory_({
@@ -480,4 +492,132 @@ function testRecordScan_() {
     true,
     "record scan empty chunk needs older rows",
   );
+}
+
+function testRecordOrdering_() {
+  var records = [
+    { submittedAt: "2026-12-08T02:00:00.000Z", row: 12, type: "return" },
+    { submittedAt: "2026-12-08T02:00:00.000Z", row: 10, type: "loan" },
+    { submittedAt: "2026-12-08T01:59:59.000Z", row: 20, type: "loan" },
+  ];
+  records.sort(compareRecordOrder_);
+  assertEqual_(
+    records.map(function (record) {
+      return record.type;
+    }),
+    ["loan", "loan", "return"],
+    "records with matching timestamps use sheet row order",
+  );
+}
+
+function testRecordSource_() {
+  var record = parseRecordRow_(
+    ["ขอยืมบัตร", new Date("2026-12-08T02:00:00.000Z"), "000007"],
+    {
+      purpose: [0],
+      timestamp: [1],
+      card: [2],
+      loanDate: [],
+      loanTime: [],
+      returnDate: [],
+      returnTime: [],
+      email: [],
+      activities: [],
+    },
+    CONFIG.TIME_ZONE,
+    17,
+    CONFIG.REQUEST_SHEET_NAME,
+  );
+  assertEqual_(
+    [record.row, record.sheetName, record.type],
+    [17, CONFIG.REQUEST_SHEET_NAME, "loan"],
+    "parsed records preserve their source row",
+  );
+}
+
+function testReturnableCardsUseSnapshot_() {
+  var originalReadRecords = readRecords_;
+  var originalGetLatestRecords = getLatestRecords_;
+  readRecords_ = function () {
+    throw new Error("returnable cards should reuse the snapshot");
+  };
+  getLatestRecords_ = function () {
+    return {
+      "7": {
+        type: "loan",
+        email: "staff@example.com",
+      },
+    };
+  };
+  try {
+    assertEqual_(
+      getReturnableCards_("STAFF@example.com"),
+      ["000007"],
+      "returnable cards reuse the cached latest records",
+    );
+  } finally {
+    readRecords_ = originalReadRecords;
+    getLatestRecords_ = originalGetLatestRecords;
+  }
+}
+
+function testUpdateLoanReturnTime_() {
+  var originalGetLoanRequestsSheet = getLoanRequestsSheet_;
+  var originalGetReturnReminderColumns = getReturnReminderColumns_;
+  var writes = [];
+  var sheet = {
+    getLastRow: function () {
+      return 100;
+    },
+    getRange: function (row, column) {
+      return {
+        setValue: function (value) {
+          writes.push([row, column, value]);
+        },
+      };
+    },
+  };
+  getLoanRequestsSheet_ = function () {
+    return sheet;
+  };
+  getReturnReminderColumns_ = function () {
+    return { returnTime: 12 };
+  };
+  try {
+    assertEqual_(
+      updateLoanReturnTime_(42, "10:00"),
+      true,
+      "return update targets the known loan row",
+    );
+    assertEqual_(
+      writes,
+      [[42, 13, "10:00"]],
+      "return update writes one cell without scanning rows",
+    );
+  } finally {
+    getLoanRequestsSheet_ = originalGetLoanRequestsSheet;
+    getReturnReminderColumns_ = originalGetReturnReminderColumns;
+  }
+}
+
+function testStats_() {
+  var originalReadRecords = readRecords_;
+  var records = [{ key: "7", type: "loan" }];
+  for (var i = 0; i < 300; i++) {
+    records.push({ key: "8", type: "return" });
+  }
+  readRecords_ = function (options) {
+    return options && options.untilAllCardsFound
+      ? records
+      : records.slice(-RECORD_SCAN.LEGACY_MAX_ROWS);
+  };
+  try {
+    assertEqual_(
+      getStats_().out,
+      1,
+      "statistics include active loans older than the legacy row limit",
+    );
+  } finally {
+    readRecords_ = originalReadRecords;
+  }
 }

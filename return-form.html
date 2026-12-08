@@ -662,13 +662,13 @@
           SS.setTargetTop($("home-link"));
           SS.setTargetTop($("loan-link"));
         }
-        var today = new Date();
-        $("return-date").max =
-          today.getFullYear() +
-          "-" +
-          String(today.getMonth() + 1).padStart(2, "0") +
-          "-" +
-          String(today.getDate()).padStart(2, "0");
+        function setReturnDateMax(serverDate) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(String(serverDate || ""))) {
+            return false;
+          }
+          $("return-date").max = serverDate;
+          return true;
+        }
         var MINUTE_STEP = 5;
         var returnHours = [];
         for (var hour = 0; hour < 24; hour++) returnHours.push(hour);
@@ -716,6 +716,11 @@
             !Array.isArray(result.returnableCards)
           ) {
             helper.textContent = "โหลดสถานะบัตรไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
+            return;
+          }
+          if (!setReturnDateMax(result.date)) {
+            helper.textContent =
+              "โหลดวันที่จากเซิร์ฟเวอร์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
             return;
           }
           renderBookingAvailability(result.bookingAvailability);
@@ -879,7 +884,12 @@
             .withSuccessHandler(function (result) {
               button.disabled = false;
               button.textContent = "ตรวจสอบข้อมูล";
-              if (!result || !result.ok || !result.bookingAvailability) {
+              if (
+                !result ||
+                !result.ok ||
+                !result.bookingAvailability ||
+                !setReturnDateMax(result.date)
+              ) {
                 error.textContent =
                   "ตรวจสอบเวลารับคำขอไม่สำเร็จ กรุณาลองใหม่";
                 error.hidden = false;
@@ -891,6 +901,7 @@
                 error.hidden = false;
                 return;
               }
+              if (!form.reportValidity()) return;
               showReview(values);
             })
             .withFailureHandler(function () {

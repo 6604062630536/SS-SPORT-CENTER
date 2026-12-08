@@ -113,8 +113,9 @@ function getStats() {
  * @return {Object} Card statuses and summary counts.
  */
 function getCardStatuses() {
-  var latest = getLatestRecords_();
-  var recent = getRecentRecords_();
+  var snapshot = getSnapshot_();
+  var latest = snapshot.latest;
+  var recent = snapshot.recent;
   var now = nowInfo_();
   var byCard = {};
   recent.forEach(function (record) {
@@ -196,12 +197,14 @@ function getReturnableCardsForSession(sessionToken) {
   if (!hasInterestAnswer_(user.email)) {
     return { ok: true, quizCompleted: false };
   }
+  var now = nowInfo_();
   return {
     ok: true,
     quizCompleted: true,
     profile: profileForSession_(user),
     returnableCards: getReturnableCards_(user.email),
-    bookingAvailability: bookingAvailability_(nowInfo_()),
+    bookingAvailability: bookingAvailability_(now),
+    date: now.date,
   };
 }
 
@@ -237,10 +240,7 @@ function getBookingHistoryForSession(sessionToken) {
 }
 
 function getReturnableCards_(email) {
-  var latest = {};
-  readRecords_({ untilAllCardsFound: true }).forEach(function (record) {
-    if (record.key) latest[record.key] = record;
-  });
+  var latest = getLatestRecords_();
   var normalizedEmail = String(email || "").toLowerCase();
   var cards = [];
   for (var i = 0; i < CONFIG.TOTAL_CARDS; i++) {
@@ -270,7 +270,7 @@ function lookupCard(card) {
 function getStats_() {
   var status = {},
     loose = 0; // loose = รายการที่ไม่มีเลขบัตร
-  readRecords_().forEach(function (r) {
+  readRecords_({ untilAllCardsFound: true }).forEach(function (r) {
     if (r.key) status[r.key] = r.type;
     else loose = Math.max(0, loose + (r.type === "loan" ? 1 : -1));
   });

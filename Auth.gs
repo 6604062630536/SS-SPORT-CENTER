@@ -4,7 +4,9 @@
  * @return {Object} Login result and session data.
  */
 function loginUser(emailInput) {
-  var email = String(emailInput || "").trim().toLowerCase();
+  var email = String(emailInput || "")
+    .trim()
+    .toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
     return { success: false, message: "กรุณากรอกอีเมลให้ถูกต้อง" };
   }
@@ -152,6 +154,7 @@ function normalizeDepartment_(value) {
   return String(value || "")
     .trim()
     .replace(/\s*:\s*/g, ":")
+    .replace(/เครื่อข่าย/g, "เครือข่าย")
     .replace(/\s+/g, " ");
 }
 
