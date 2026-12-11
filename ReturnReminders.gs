@@ -48,6 +48,18 @@ function reminderTimeMinutes_(value) {
   return hour * 60 + minute;
 }
 
+function reminderDateText_(value) {
+  var date = reminderDateKey_(value);
+  if (!date) return "";
+  var parts = date.split("-");
+  return parts[2] + "/" + parts[1] + "/" + parts[0].slice(-2);
+}
+
+function reminderTimeText_(value) {
+  var minutes = reminderTimeMinutes_(value);
+  return minutes === null ? "" : formatMinutes_(minutes);
+}
+
 function reminderDueHasPassed_(now, dueAt) {
   if (!dueAt) return false;
   var nowKey = Utilities.formatDate(now, CONFIG.TIME_ZONE, "yyyy-MM-dd HH:mm");
@@ -73,11 +85,13 @@ function escapeReminderHtml_(value) {
   });
 }
 
-function reminderEmailHtml_(name, card, loanDate, reminderNumber) {
-  var date = escapeReminderHtml_(loanDate);
+function reminderEmailHtml_(name, card, loanDate, loanTime, reminderNumber) {
+  var date = escapeReminderHtml_(reminderDateText_(loanDate));
+  var time = escapeReminderHtml_(reminderTimeText_(loanTime));
+  var displayCard = escapeReminderHtml_(cardLabel_(cardKey_(card)));
   return (
     '<div style="font-family:Arial,sans-serif;line-height:1.7;color:#1b2d51">' +
-    "<p>เรียน " +
+    "<p>เรียน คุณ" +
     escapeReminderHtml_(name) +
     "</p>" +
     "<p>ขอแจ้งเตือนการคืนบัตร SS SPORT CENTER " +
@@ -85,13 +99,34 @@ function reminderEmailHtml_(name, card, loanDate, reminderNumber) {
     reminderNumber +
     "</strong></p>" +
     "<p>หมายเลขบัตร: <strong>" +
-    escapeReminderHtml_(card) +
+    displayCard +
     "</strong><br>วันที่ยืม: <strong>" +
     date +
+    "</strong> เวลา: <strong>" +
+    time +
     "</strong></p>" +
-    "<p>กรุณานำบัตรมาคืนที่จุดให้บริการโดยเร็ว ขอขอบคุณที่ให้ความร่วมมือ</p>" +
-    "<p>ขอแสดงความนับถือ<br>SS SPORT CENTER</p>" +
+    "<p>กรุณานำบัตรมาคืนที่เคาน์เตอร์ รปภ. อาคาร 1 ชั้น 1 ขอขอบคุณที่ให้ความร่วมมือ</p>" +
+    "<p>ติดต่อเพิ่มเติม: 02-889-2138 ต่อ 6076</p>" +
+    "<p>ขอแสดงความนับถือ<br>งานทรัพยากรบุคคล<br>คณะวิศวกรรมศาสตร์ มหาวิทยาลัยมหิดล</p>" +
     "</div>"
+  );
+}
+
+function reminderEmailText_(name, card, loanDate, loanTime, reminderNumber) {
+  return (
+    "เรียน คุณ" +
+    name +
+    "\nขอแจ้งเตือนการคืนบัตร SS SPORT CENTER ครั้งที่ " +
+    reminderNumber +
+    "\nหมายเลขบัตร: " +
+    cardLabel_(cardKey_(card)) +
+    "\nวันที่ยืม: " +
+    reminderDateText_(loanDate) +
+    " เวลา: " +
+    reminderTimeText_(loanTime) +
+    "\nกรุณานำบัตรมาคืนที่เคาน์เตอร์ รปภ. อาคาร 1 ชั้น 1 ขอขอบคุณที่ให้ความร่วมมือ" +
+    "\nติดต่อเพิ่มเติม: 02-889-2138 ต่อ 6076" +
+    "\nขอแสดงความนับถือ\nงานทรัพยากรบุคคล\nคณะวิศวกรรมศาสตร์ มหาวิทยาลัยมหิดล"
   );
 }
 
@@ -203,20 +238,24 @@ function sendReturnReminders() {
 
       var name = String(row[columns.name] || "").trim();
       var card = String(row[columns.card] || "").trim();
-      var loanDate = reminderDateKey_(row[columns.loanDate]);
-      var htmlBody = reminderEmailHtml_(name, card, loanDate, reminderNumber);
+      var loanDate = row[columns.loanDate];
+      var loanTime = row[columns.loanTime];
+      var htmlBody = reminderEmailHtml_(
+        name,
+        card,
+        loanDate,
+        loanTime,
+        reminderNumber,
+      );
       var subject =
         "แจ้งเตือนคืนบัตร SS SPORT CENTER (ครั้งที่ " + reminderNumber + ")";
-      var body =
-        "เรียน " +
-        name +
-        "\nขอแจ้งเตือนการคืนบัตร SS SPORT CENTER ครั้งที่ " +
-        reminderNumber +
-        "\nหมายเลขบัตร: " +
-        card +
-        "\nวันที่ยืม: " +
-        loanDate +
-        "\nกรุณานำบัตรมาคืนที่จุดให้บริการโดยเร็ว ขอขอบคุณที่ให้ความร่วมมือ";
+      var body = reminderEmailText_(
+        name,
+        card,
+        loanDate,
+        loanTime,
+        reminderNumber,
+      );
 
       try {
         MailApp.sendEmail({

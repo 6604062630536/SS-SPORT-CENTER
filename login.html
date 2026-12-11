@@ -103,6 +103,40 @@
         outline: 2px solid #456aa2;
         outline-offset: 2px;
       }
+      .email-input {
+        display: flex;
+        align-items: center;
+        height: 54px;
+        padding-left: 16px;
+        border: 1px solid #d5dde8;
+        border-radius: 12px;
+        background: #fbfcfe;
+      }
+      .email-input:focus-within {
+        outline: 2px solid #456aa2;
+        outline-offset: 2px;
+      }
+      .field .email-input input {
+        flex: 1;
+        min-width: 0;
+        width: auto;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        outline: none;
+      }
+      .field .email-input input:focus {
+        outline: none;
+      }
+      .email-domain {
+        flex: 0 0 auto;
+        padding: 0 14px 0 8px;
+        color: #65738a;
+        font-size: 14px;
+        white-space: nowrap;
+      }
       .button {
         width: 100%;
         min-height: 56px;
@@ -179,15 +213,22 @@
           <label for="login-email" data-i18n="อีเมล (Email)"
             >อีเมล (Email)</label
           >
-          <input
-            id="login-email"
-            name="email"
-            type="email"
-            autocomplete="email"
-            maxlength="254"
-            placeholder="name@example.com"
-            required
-          />
+          <div class="email-input">
+            <input
+              id="login-email"
+              name="email"
+              type="text"
+              inputmode="email"
+              autocomplete="email"
+              maxlength="254"
+              placeholder="name.abc"
+              aria-describedby="login-email-domain"
+              required
+            />
+            <span class="email-domain" id="login-email-domain"
+              >@mahidol.ac.th</span
+            >
+          </div>
         </div>
         <button
           class="button"
@@ -213,6 +254,15 @@
     <script>
       (function () {
         var $ = SS.$;
+        var loginEmail = $("login-email");
+        var emailDomain = $("login-email-domain");
+
+        function updateEmailDomainVisibility() {
+          emailDomain.hidden = loginEmail.value.indexOf("@") !== -1;
+        }
+
+        loginEmail.addEventListener("input", updateEmailDomainVisibility);
+        updateEmailDomainVisibility();
 
         function showMessage(message, isError) {
           var element = $("login-message");

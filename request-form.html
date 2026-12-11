@@ -897,18 +897,24 @@
           if (!/^\d{2}:\d{2}$/.test(serverTime || "")) return "";
           var parts = serverTime.split(":");
           var minutes = Number(parts[0]) * 60 + Number(parts[1]);
+          var nextAvailableMinutes =
+            Math.ceil(minutes / MINUTE_STEP) * MINUTE_STEP;
+          var nextAvailableTime =
+            String(Math.floor(nextAvailableMinutes / 60)).padStart(2, "0") +
+            ":" +
+            String(nextAvailableMinutes % 60).padStart(2, "0");
           if (slot === "morning") {
-            if (minutes < 360) return "06:00";
-            return minutes <= 540 ? serverTime : "";
+            if (nextAvailableMinutes < 360) return "06:00";
+            return nextAvailableMinutes <= 540 ? nextAvailableTime : "";
           }
           if (slot === "afternoon") {
-            if (minutes < 720) return "12:00";
-            return minutes <= 1200 ? serverTime : "";
+            if (nextAvailableMinutes < 720) return "12:00";
+            return nextAvailableMinutes <= 1200 ? nextAvailableTime : "";
           }
-          if (minutes < 360) return "06:00";
-          if (minutes <= 540) return serverTime;
-          if (minutes < 720) return "12:00";
-          return minutes <= 1200 ? serverTime : "";
+          if (nextAvailableMinutes < 360) return "06:00";
+          if (nextAvailableMinutes <= 540) return nextAvailableTime;
+          if (nextAvailableMinutes < 720) return "12:00";
+          return nextAvailableMinutes <= 1200 ? nextAvailableTime : "";
         }
 
         function applyUserProfile(profile) {

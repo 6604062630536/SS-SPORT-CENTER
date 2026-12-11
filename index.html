@@ -1121,7 +1121,7 @@
           ติดต่อสอบถามเพิ่มเติมได้ที่
         </p>
         <div class="links">
-          <a href="#" id="fb"
+          <a href="#" id="fb" target="_blank" rel="noopener noreferrer"
             ><svg viewBox="0 0 34 34">
               <circle cx="17" cy="17" r="17" fill="#1877F2" />
               <path
@@ -1130,7 +1130,7 @@
               /></svg
             >Facebook</a
           >
-          <a href="#" id="line"
+          <a href="#" id="line" target="_blank" rel="noopener noreferrer"
             ><svg viewBox="0 0 34 34">
               <rect width="34" height="34" rx="8" fill="#06C755" />
               <ellipse cx="17" cy="16" rx="11" ry="8.500" fill="#fff" />
@@ -1166,9 +1166,9 @@
           </h2>
           <p
             class="contact-dialog-number"
-            data-i18n="028892138 ต่อ 6076 (พิ้งค์ HR)"
+            data-i18n="028892138 ต่อ 6076"
           >
-            028892138 ต่อ 6076 (พิ้งค์ HR)
+            028892138 ต่อ 6076
           </p>
           <button
             class="contact-dialog-close"
@@ -1263,6 +1263,10 @@
       for (var k in CONFIG.LINKS) {
         $(k).href = CONFIG.LINKS[k];
       }
+      $("fb").addEventListener("click", function (event) {
+        event.preventDefault();
+        window.open(this.href, "_blank", "noopener,noreferrer");
+      });
       $("tel").addEventListener("click", function (event) {
         event.preventDefault();
         $("contact-dialog").showModal();

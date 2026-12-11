@@ -4,9 +4,7 @@
  * @return {Object} Login result and session data.
  */
 function loginUser(emailInput) {
-  var email = String(emailInput || "")
-    .trim()
-    .toLowerCase();
+  var email = normalizeLoginEmail_(emailInput);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
     return { success: false, message: "กรุณากรอกอีเมลให้ถูกต้อง" };
   }
@@ -41,6 +39,15 @@ function loginUser(emailInput) {
     user: sessionUser,
     quizCompleted: hasInterestAnswer_(sessionUser.email),
   };
+}
+
+function normalizeLoginEmail_(emailInput) {
+  var email = String(emailInput || "")
+    .trim()
+    .toLowerCase();
+  return email && email.indexOf("@") === -1
+    ? email + "@mahidol.ac.th"
+    : email;
 }
 
 /**

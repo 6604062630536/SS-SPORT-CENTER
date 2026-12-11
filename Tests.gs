@@ -28,6 +28,7 @@ function assertThrows_(fn, message, label) {
 function runAllTests() {
   testCards_();
   testBooking_();
+  testLoginEmailNormalization_();
   testAuthProfile_();
   testReminders_();
   testLoanValidation_();
@@ -38,6 +39,24 @@ function runAllTests() {
   testUpdateLoanReturnTime_();
   testStats_();
   Logger.log("ALL TESTS PASSED");
+}
+
+function testLoginEmailNormalization_() {
+  assertEqual_(
+    normalizeLoginEmail_(" Staff.Abc "),
+    "staff.abc@mahidol.ac.th",
+    "login accepts a local part and adds the organization domain",
+  );
+  assertEqual_(
+    normalizeLoginEmail_("STAFF.ABC@MAHIDOL.AC.TH"),
+    "staff.abc@mahidol.ac.th",
+    "login preserves full email input and normalizes case",
+  );
+  assertEqual_(
+    normalizeLoginEmail_(""),
+    "",
+    "login leaves empty input empty",
+  );
 }
 
 function testCards_() {
@@ -272,6 +291,47 @@ function testAuthProfile_() {
 }
 
 function testReminders_() {
+  assertEqual_(
+    reminderDateText_("2026-12-11"),
+    "11/12/26",
+    "reminder date display uses day/month/two-digit year",
+  );
+  assertEqual_(
+    reminderTimeText_("14:32"),
+    "14:32",
+    "reminder time display uses 24-hour time",
+  );
+  var emailBody = reminderEmailText_(
+    "ทดสอบ",
+    "000007",
+    "2026-12-11",
+    "14:32",
+    1,
+  );
+  assertEqual_(
+    emailBody.indexOf("วันที่ยืม: 11/12/26 เวลา: 14:32") !== -1,
+    true,
+    "plain reminder includes the consistent loan date and time",
+  );
+  assertEqual_(
+    emailBody.indexOf("ติดต่อเพิ่มเติม: 02-889-2138 ต่อ 6076") !== -1 &&
+      emailBody.indexOf("พิ้งค์") === -1,
+    true,
+    "reminder contact omits personal name",
+  );
+  var htmlEmail = reminderEmailHtml_(
+    "ทดสอบ",
+    "000007",
+    "2026-12-11",
+    "14:32",
+    1,
+  );
+  assertEqual_(
+    htmlEmail.indexOf("วันที่ยืม: <strong>11/12/26</strong> เวลา: <strong>14:32</strong>") !==
+      -1,
+    true,
+    "HTML reminder includes the same loan date and time",
+  );
   assertEqual_(
     returnReminderDueAt_("2026-12-07", "08:00"),
     "2026-12-07 09:30",
